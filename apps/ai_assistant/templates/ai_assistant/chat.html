@@ -1,0 +1,33 @@
+{% extends 'main_app/base.html' %}
+
+{% block content %}
+<section class="prototype-feedback chat-page-hero">
+    <div class="prototype-copy">
+        <span class="section-label">AI Concierge</span>
+        <h2>Same live AI widget, now for the chat page too</h2>
+        <p>Use the floating AI widget in the corner for instant Tanzanian property advice, premium subscription help, and dalali guidance.</p>
+    </div>
+
+    <div class="chat-preview-grid">
+        <article class="chat-preview-card">
+            <img src="https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=1200&q=80" alt="Dar es Salaam skyline">
+            <strong>Coastal property insights</strong>
+            <p>Ask the AI about Zanzibar villas, beachfront homes, and seaside investment listings.</p>
+        </article>
+        <article class="chat-preview-card">
+            <img src="https://images.unsplash.com/photo-1528909514045-2fa4ac7a08ba?auto=format&fit=crop&w=1200&q=80" alt="Serengeti safari lodge">
+            <strong>Safari lodge consulting</strong>
+            <p>Get smart advice on safari lodge pricing, guest bookings, and premium hospitality support.</p>
+        </article>
+    </div>
+</section>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const toggle = document.getElementById('chat-toggle');
+        if (toggle && !document.getElementById('chat-panel').classList.contains('open')) {
+            toggle.click();
+        }
+    });
+</script>
+{% endblock %}

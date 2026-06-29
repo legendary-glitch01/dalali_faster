@@ -1,0 +1,31 @@
+{% extends 'main_app/base.html' %}
+
+{% block content %}
+<section class="subscription-panel">
+    <div class="subscription-copy">
+        <span class="section-label">Premium growth</span>
+        <h2>Unlock the world’s most trusted dalali network</h2>
+        <p>Choose a plan to grow beyond Tanzania, tap premium AI guidance, and accept Visa / NALA / mobile payments for global customers.</p>
+    </div>
+
+    <div class="subscription-cards">
+        <article class="subscription-card">
+            <h3>Local Tanzania</h3>
+            <p>Verified local listings, trusted dalalis across all Tanzanian regions, and essential AI assistance.</p>
+        </article>
+        <article class="subscription-card">
+            <h3>Pan-Africa</h3>
+            <p>Expanded network, regional translators, and cross-border property matching.</p>
+        </article>
+        <article class="subscription-card">
+            <h3>Global Dalali</h3>
+            <p>Full international reach, priority AI concierge, and enterprise-grade payments support.</p>
+        </article>
+    </div>
+
+    <div class="hero-actions" style="margin-top:1.5rem;">
+        <a class="button button-primary" href="{% url 'payments:subscribe' %}">Start Subscription</a>
+        <a class="button button-secondary" href="{% url 'payments:wallet' %}">View Wallet</a>
+    </div>
+</section>
+{% endblock %}

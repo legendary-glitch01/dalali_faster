@@ -1,0 +1,83 @@
+{% extends 'main_app/base.html' %}
+
+{% block content %}
+<div class="card">
+    <h1>Listings Dashboard</h1>
+    <p>Browse available properties, track performance, and manage your portfolio in one place.</p>
+    <div class="hero-actions">
+        <a class="button button-primary" href="{% url 'listings:create' %}">Add New Listing</a>
+        <a class="button button-secondary" href="{% url 'listings:search' %}">Search Listings</a>
+    </div>
+</div>
+
+<div class="card grid" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
+    <div class="stat-card">
+        <h3>Total listings</h3>
+        <strong>{{ total_listings }}</strong>
+        <p>All active and draft properties in your marketplace.</p>
+    </div>
+    <div class="stat-card">
+        <h3>Available now</h3>
+        <strong>{{ available_listings }}</strong>
+        <p>Properties ready for buyers and tenants today.</p>
+    </div>
+    <div class="stat-card">
+        <h3>Your managed listings</h3>
+        <strong>{{ managed_listings }}</strong>
+        <p>Items you are currently connected to as a digital dalali.</p>
+    </div>
+</div>
+
+<div class="card">
+    <h2>Featured properties</h2>
+    {% if listings %}
+    <div class="listing-grid">
+        {% for listing in listings %}
+        <div class="card">
+            <h3>{{ listing.title }}</h3>
+            <p>{{ listing.description|truncatechars:120 }}</p>
+            <p class="label-pill">{{ listing.status|capfirst }}</p>
+            <p><strong>TZS {{ listing.price }}</strong></p>
+            <a class="button button-secondary" href="{% url 'listings:detail' listing.pk %}">View details</a>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="empty-state">No listings found yet. Start by creating the first property listing.</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2>Manage listings</h2>
+    {% if listings %}
+    <table class="listing-table">
+        <thead>
+            <tr>
+                <th>Title</th>
+                <th>Status</th>
+                <th>Price</th>
+                <th>Created</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for listing in listings %}
+            <tr>
+                <td>{{ listing.title }}</td>
+                <td>{{ listing.status|capfirst }}</td>
+                <td>TZS {{ listing.price }}</td>
+                <td>{{ listing.created_at|date:'M d, Y' }}</td>
+                <td>
+                    <a href="{% url 'listings:detail' listing.pk %}">View</a> |
+                    <a href="{% url 'listings:update' listing.pk %}">Edit</a> |
+                    <a href="{% url 'listings:delete' listing.pk %}">Delete</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="empty-state">The dashboard will list your latest properties once you add them.</p>
+    {% endif %}
+</div>
+{% endblock %}

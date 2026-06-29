@@ -1,0 +1,275 @@
+{% extends 'main_app/base.html' %}
+{% block content %}
+<section class="hero-panel hero-heritage" id="find-dalali">
+    <div class="hero-copy">
+        <span class="hero-badge">Tanzania dalali intelligence</span>
+        <h1>Find land, homes, cars, hotels and trusted local dalalis across Tanzania — and beyond</h1>
+        <p>Dalali Faster blends Tanzanian heritage, regional reach and AI-powered matchmaking so every visitor feels welcome, inspired, and confident.</p>
+
+        <form class="hero-search" action="{% url 'listings:search' %}" method="get">
+            <input type="search" name="q" placeholder="Search by city, region, property type, car or dalali" aria-label="Search for listings and services">
+            <button type="submit">Search listings</button>
+        </form>
+
+        <div class="hero-pill-list">
+            <span>Dar es Salaam</span>
+            <span>Arusha</span>
+            <span>Zanzibar</span>
+            <span>Mbeya</span>
+            <span>Dodoma</span>
+        </div>
+
+        <div class="hero-actions">
+            <a class="button button-primary" href="{% url 'listings:home' %}">Browse Listings</a>
+            <a class="button button-secondary" href="{% url 'ai_assistant:chat' %}">Ask AI</a>
+            <a class="button button-secondary" href="{% url 'payments:subscribe' %}">Subscribe</a>
+        </div>
+    </div>
+
+    <div class="hero-visual" aria-hidden="true">
+        <div class="hero-scene" id="hero-scene">
+            <div class="hero-background" id="hero-background"></div>
+        </div>
+
+        <div class="heritage-mirror">
+            <div class="mirage-card" id="hero-card-copy">
+                <strong id="hero-card-title">Heritage spotlight</strong>
+                <p id="hero-card-text">From Serengeti plains to Usambara hills, our dalalis connect travellers with vibrant culture, coastlines and trusted local markets.</p>
+            </div>
+
+            <div class="media-grid" id="hero-category-grid"></div>
+            <div class="mirror-flow" id="hero-tags"></div>
+        </div>
+    </div>
+
+    <script>
+        const heroScenes = [
+            {
+                title: 'Dar es Salaam dusk',
+                text: 'Feel the energy of Tanzania’s largest city with its coastline, skyline and harbour life.',
+                image: 'https://images.unsplash.com/photo-1488747279002-c8523379faaa?auto=format&fit=crop&w=1600&q=80',
+                tags: ['Coastal retreats', 'Urban apartments', 'Borderless service'],
+                videos: [
+                    'https://player.vimeo.com/external/449643123.sd.mp4?s=85afad9cf3f5465a0f586404abb515ada2a21857&profile_id=165',
+                    'https://player.vimeo.com/external/345726082.sd.mp4?s=8088fb54b4ec4a4f3d038f0b6c708b1f2b90b7ed&profile_id=165'
+                ]
+            },
+            {
+                title: 'Zanzibar heritage',
+                text: 'Explore coastal stone-town pathways, spice markets and vibrant island community stories.',
+                image: 'https://images.unsplash.com/photo-1526481280691-3d88b04ebd86?auto=format&fit=crop&w=1600&q=80',
+                tags: ['Coastal retreats', 'Tribal arts', 'Borderless service'],
+                videos: [
+                    'https://player.vimeo.com/external/360822027.sd.mp4?s=3f7148928772b10f400c7ed46c6fd33e7e1abe4f&profile_id=165'
+                ]
+            },
+            {
+                title: 'Serengeti safari mood',
+                text: 'Bring safari lodge stories and wild landscapes into every premium listing journey.',
+                image: 'https://images.unsplash.com/photo-1514719392337-0f86eea1fb66?auto=format&fit=crop&w=1600&q=80',
+                tags: ['Safari lodges', 'Urban apartments', 'Borderless service'],
+                videos: [
+                    'https://player.vimeo.com/external/387718206.sd.mp4?s=8fc3f7ee7c23efee13bb5c3b37996434d2ce0686&profile_id=165'
+                ]
+            }
+        ];
+
+        const heroBackground = document.getElementById('hero-background');
+        const heroCardTitle = document.getElementById('hero-card-title');
+        const heroCardText = document.getElementById('hero-card-text');
+        const heroTags = document.getElementById('hero-tags');
+        const heroCategoryGrid = document.getElementById('hero-category-grid');
+        const heroScene = document.getElementById('hero-scene');
+        let currentScene = 0;
+
+        function updateHeroScene(scene) {
+            heroBackground.style.backgroundImage = `url('${scene.image}')`;
+            heroCardTitle.textContent = scene.title;
+            heroCardText.textContent = scene.text;
+            heroTags.innerHTML = scene.tags.map(tag => `<span>${tag}</span>`).join('');
+            heroCategoryGrid.innerHTML = scene.videos.map((src, index) => `
+                <div class="media-card" data-type="scene-${index}">
+                    <video muted loop playsinline autoplay preload="metadata">
+                        <source src="${src}" type="video/mp4">
+                    </video>
+                </div>
+            `).join('');
+            heroScene.classList.add('active');
+        }
+
+        function cycleHeroScenes() {
+            currentScene = (currentScene + 1) % heroScenes.length;
+            heroScene.classList.remove('active');
+            setTimeout(() => updateHeroScene(heroScenes[currentScene]), 400);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            updateHeroScene(heroScenes[currentScene]);
+            setInterval(cycleHeroScenes, 9000);
+        });
+    </script>
+</section>
+
+<section class="feature-strip">
+    <div class="feature-grid">
+        <article class="feature-card">
+            <h3>Every region, one platform</h3>
+            <p>Verified listings and dalali services across 31 Tanzanian regions, from the highlands to the Indian Ocean coast.</p>
+        </article>
+        <article class="feature-card">
+            <h3>Search with a heritage mirror</h3>
+            <p>Our search experience reflects Tanzania’s diversity, presenting results that celebrate place, people and purpose.</p>
+        </article>
+        <article class="feature-card">
+            <h3>AI-enabled dalali support</h3>
+            <p>Gemini-grade intelligence answers questions, generates premium listings and supports smart cross-border journeys.</p>
+        </article>
+        <article class="feature-card">
+            <h3>Scale with premium subscriptions</h3>
+            <p>Unlock broader reach with tiered plans for regional, pan-African and global dalali networks.</p>
+        </article>
+    </div>
+</section>
+
+<section class="testimonial-carousel">
+    <div class="subscription-copy">
+        <span class="section-label">Reviews</span>
+        <h2>What premium dalalis and buyers say</h2>
+        <p>Real feedback from trusted Tanzanian agents, coastal hospitality providers, safari lodge partners and urban property seekers.</p>
+    </div>
+    <div class="testimonial-carousel-grid" id="testimonial-grid"></div>
+    <div class="testimonial-controls" id="testimonial-controls"></div>
+</section>
+
+<section class="prototype-feedback" id="feedback-prototype">
+    <div class="prototype-copy">
+        <span class="section-label">Prototype & feedback</span>
+        <h2>Validate ideas with real user insight</h2>
+        <p>Share your experience and suggestions so Dalali Faster becomes the most trusted, user-first dalali marketplace for visitors and locals.</p>
+    </div>
+
+    <form class="feedback-form" method="post" action="{% url 'main_app:index' %}">
+        {% csrf_token %}
+        <div class="form-row">
+            <label>
+                Your name
+                <input type="text" name="feedback_name" placeholder="Name" required>
+            </label>
+            <label>
+                Email address
+                <input type="email" name="feedback_email" placeholder="Email (optional)">
+            </label>
+        </div>
+
+        <label>
+            Region or market
+            <input type="text" name="feedback_region" placeholder="Dar es Salaam, Arusha, Zanzibar...">
+        </label>
+
+        <label>
+            Your suggestion
+            <textarea name="feedback_message" rows="5" placeholder="Tell us what should improve, what users love, or what you'd expect from premium AI subscriptions" required></textarea>
+        </label>
+
+        <button type="submit" class="button button-primary">Send feedback</button>
+
+        {% if feedback_success %}
+            <p class="feedback-success">Thank you! Your feedback is received and will guide the next upgrade.</p>
+        {% elif feedback_error %}
+            <p class="feedback-error">{{ feedback_error }}</p>
+        {% endif %}
+    </form>
+</section>
+
+<script>
+    const testimonials = [
+        {
+            quote: 'Dalali Faster transformed our coastal listings into premium leads. The AI chat is like having a local expert on call.',
+            name: 'Amina, Zanzibar property manager'
+        },
+        {
+            quote: 'The platform helped us package safari lodges for international guests, and the review flow keeps trust high.',
+            name: 'James, Serengeti lodge host'
+        },
+        {
+            quote: 'Urban apartment seekers love the fast local matching and clear price guidance. The premium checkout looks polished.',
+            name: 'Neema, Dar es Salaam agent'
+        }
+    ];
+
+    const testimonialGrid = document.getElementById('testimonial-grid');
+    const testimonialControls = document.getElementById('testimonial-controls');
+    let activeTestimonial = 0;
+
+    function renderTestimonials(index) {
+        testimonialGrid.innerHTML = `
+            <article class="testimonial-card">
+                <p>“${testimonials[index].quote}”</p>
+                <strong>${testimonials[index].name}</strong>
+            </article>
+        `;
+
+        testimonialControls.innerHTML = testimonials.map((_, idx) => `
+            <button class="${idx === index ? 'active' : ''}" data-index="${idx}" aria-label="Show testimonial ${idx + 1}"></button>
+        `).join('');
+
+        document.querySelectorAll('#testimonial-controls button').forEach(button => {
+            button.addEventListener('click', () => {
+                renderTestimonials(Number(button.dataset.index));
+            });
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        renderTestimonials(activeTestimonial);
+        setInterval(() => {
+            activeTestimonial = (activeTestimonial + 1) % testimonials.length;
+            renderTestimonials(activeTestimonial);
+        }, 8500);
+    });
+</script>
+
+<section class="ad-strip">
+    <div class="subscription-copy">
+        <span class="section-label">Sponsored opportunities</span>
+        <h2>Promote property and travel services with premium homepage placement</h2>
+        <p>Advertise expert dalali services, hospitality packages and listing upgrades to Tanzanian buyers and international visitors.</p>
+    </div>
+    <div class="ad-strip-grid">
+        <article class="ad-card">
+            <h3>Featured dalali partnership</h3>
+            <p>Highlight a trusted service or listing upgrade package for customers browsing real estate or travel experiences.</p>
+        </article>
+        <article class="ad-card">
+            <h3>Premium listing boost</h3>
+            <p>Showcase high-value homes, safari camps and luxury properties with curated ad space on the homepage.</p>
+        </article>
+        <article class="ad-card">
+            <h3>Visitor experience offers</h3>
+            <p>Market cultural tours, island retreats and local hospitality deals to engaged leads exploring Tanzania.</p>
+        </article>
+    </div>
+</section>
+
+<section class="subscription-panel" id="premium">
+    <div class="subscription-copy">
+        <span class="section-label">Premium expansion</span>
+        <h2>Gemini AI access, global dalali support and smart payment partners</h2>
+        <p>Upgrade with Visa, NALA and mobile payments to unlock higher-tier subscriptions for regional, pan-African and global dalali services.</p>
+    </div>
+    <div class="subscription-cards">
+        <article class="subscription-card">
+            <h3>Local Tanzania</h3>
+            <p>Basic access to verified dalalis, native Tanzanian listings and local payments.</p>
+        </article>
+        <article class="subscription-card">
+            <h3>Pan-Africa</h3>
+            <p>Expanded network for cross-border inquiries, premium listings and regional translators.</p>
+        </article>
+        <article class="subscription-card">
+            <h3>Global Dalali</h3>
+            <p>World-scale matchmaking, priority AI consultations and trusted international service.</p>
+        </article>
+    </div>
+</section>
+{% endblock %}

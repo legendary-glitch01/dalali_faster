@@ -1,0 +1,39 @@
+{% extends 'main_app/base.html' %}
+
+{% block content %}
+<section class="feature-strip">
+    <div class="prototype-copy">
+        <span class="section-label">Search results</span>
+        <h2>Listings matching your query</h2>
+        <p>Showing available listings for <strong>{{ query|default:'all regions' }}</strong>.</p>
+    </div>
+
+    {% if listings %}
+        <div class="feature-grid" style="grid-template-columns: repeat(2, minmax(0, 1fr));">
+            {% for listing in listings %}
+                <article class="feature-card">
+                    <h3>{{ listing.title }}</h3>
+                    <p>{{ listing.description|truncatechars:140 }}</p>
+                    <p><strong>Region:</strong> {{ listing.region|default:'Tanzania' }}</p>
+                    <p><strong>Price:</strong> TZS {{ listing.price }}</p>
+                    <a class="button button-secondary" href="{% url 'listings:detail' listing.pk %}">View listing</a>
+                </article>
+            {% endfor %}
+        </div>
+        {% if is_paginated %}
+            <div class="hero-actions" style="justify-content: center; margin-top: 1.5rem;">
+                {% if page_obj.has_previous %}
+                    <a class="button button-secondary" href="?q={{ query }}&page={{ page_obj.previous_page_number }}">Previous</a>
+                {% endif %}
+                {% if page_obj.has_next %}
+                    <a class="button button-secondary" href="?q={{ query }}&page={{ page_obj.next_page_number }}">Next</a>
+                {% endif %}
+            </div>
+        {% endif %}
+    {% else %}
+        <div class="card">
+            <p>No listings were found for your search yet. Try another region or property type.</p>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

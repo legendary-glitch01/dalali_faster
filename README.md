@@ -25,3 +25,4 @@ npm run build
 ```
 
 If Node.js and npm are not installed, install them from https://nodejs.org/ first.
+"# Dalali-Faster" 

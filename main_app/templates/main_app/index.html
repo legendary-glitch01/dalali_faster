@@ -110,11 +110,58 @@
     </script>
 </section>
 
+<section class="dashboard-shell" id="live-dashboard">
+    <div class="dashboard-copy">
+        <span class="section-label">Live market dashboard</span>
+        <h2>See listings, AI guidance, and secure payments in one polished workspace</h2>
+        <p>Dalali Faster now blends real listing data, an AI concierge, and a safe checkout draft into a single modern experience for agents and buyers.</p>
+        <div class="metric-grid">
+            <article class="metric-card">
+                <strong id="listing-count">0</strong>
+                <span>Live listings</span>
+            </article>
+            <article class="metric-card">
+                <strong id="ai-status">Online</strong>
+                <span>AI concierge</span>
+            </article>
+            <article class="metric-card">
+                <strong id="payment-status">Secure</strong>
+                <span>Checkout flow</span>
+            </article>
+        </div>
+    </div>
+
+    <div class="dashboard-grid">
+        <div class="map-shell">
+            <div id="live-map" class="leaflet-map"></div>
+        </div>
+        <div class="dashboard-side">
+            <article class="dashboard-card">
+                <h3>Market regions</h3>
+                <div id="region-list" class="dashboard-pill-list"></div>
+            </article>
+            <article class="dashboard-card">
+                <h3>Latest opportunities</h3>
+                <ul id="listing-list" class="listing-list"></ul>
+            </article>
+        </div>
+    </div>
+</section>
+
 <section class="feature-strip">
     <div class="feature-grid">
         <article class="feature-card">
             <h3>Every region, one platform</h3>
             <p>Verified listings and dalali services across 31 Tanzanian regions, from the highlands to the Indian Ocean coast.</p>
+        </article>
+        <article class="feature-card persona-card">
+            <h3>Choose your portal</h3>
+            <p>Start with a role-specific journey for agents, clients, or enterprise teams.</p>
+            <div class="persona-actions">
+                <a class="button button-secondary" href="{% url 'main_app:persona_auth' 'dalali' %}">Dalali portal</a>
+                <a class="button button-secondary" href="{% url 'main_app:persona_auth' 'client' %}">Client portal</a>
+                <a class="button button-secondary" href="{% url 'main_app:persona_auth' 'enterprise' %}">Enterprise portal</a>
+            </div>
         </article>
         <article class="feature-card">
             <h3>Search with a heritage mirror</h3>
@@ -182,6 +229,70 @@
 </section>
 
 <script>
+    const regionCoords = {
+        'Dar es Salaam': [-6.816, 39.280],
+        'Arusha': [-3.386, 36.682],
+        'Dodoma': [-6.162, 35.751],
+        'Zanzibar': [-6.163, 39.197],
+        'Mbeya': [-8.909, 33.460]
+    };
+
+    async function loadDashboardListings() {
+        const count = document.getElementById('listing-count');
+        const regionList = document.getElementById('region-list');
+        const listingList = document.getElementById('listing-list');
+
+        try {
+            const response = await fetch('/api/v1/listings/');
+            const data = await response.json();
+            const listings = data.data || [];
+
+            if (count) {
+                count.textContent = listings.length.toString();
+            }
+
+            if (regionList) {
+                const regions = [...new Set(listings.map((listing) => listing.region || 'Dar es Salaam'))];
+                regionList.innerHTML = regions.map((region) => `<span>${region}</span>`).join('');
+            }
+
+            if (listingList) {
+                listingList.innerHTML = listings.slice(0, 5).map((listing) => `
+                    <li>
+                        <strong>${listing.title}</strong>
+                        <span>${listing.region || 'Dar es Salaam'} · ${listing.price}</span>
+                    </li>
+                `).join('');
+            }
+
+            if (typeof L !== 'undefined' && document.getElementById('live-map')) {
+                const map = L.map('live-map').setView([-6.1622, 35.7516], 6);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '&copy; OpenStreetMap contributors'
+                }).addTo(map);
+
+                listings.forEach((listing) => {
+                    const coords = regionCoords[listing.region] || [-6.1622, 35.7516];
+                    L.circleMarker(coords, {
+                        radius: 8,
+                        color: '#10b981',
+                        fillColor: '#10b981',
+                        fillOpacity: 0.9
+                    }).addTo(map).bindPopup(`<strong>${listing.title}</strong><br>${listing.price}`);
+                });
+            }
+        } catch (error) {
+            if (count) count.textContent = '—';
+            if (listingList) {
+                listingList.innerHTML = '<li><strong>No live data yet</strong><span>Connect the backend to see listings.</span></li>';
+            }
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        loadDashboardListings();
+    });
+
     const testimonials = [
         {
             quote: 'Dalali Faster transformed our coastal listings into premium leads. The AI chat is like having a local expert on call.',

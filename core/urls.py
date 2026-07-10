@@ -12,6 +12,7 @@ urlpatterns = [
     path('api/v1/', include('apps.listings.api_urls')),
     path('ai/', include('apps.ai_assistant.urls', namespace='ai_assistant')),
     path('api/v1/ai/', include('apps.ai_assistant.api_urls')),
+    path('api/v1/payments/', include('apps.payments.api_urls')),
     path('payments/', include('apps.payments.urls', namespace='payments')),
     path('accounts/', include('django.contrib.auth.urls')),
 ]

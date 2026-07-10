@@ -6,19 +6,22 @@ from django.shortcuts import render, get_object_or_404
 from django.views import View
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.utils.translation import gettext_lazy as _
+from django.views.decorators.csrf import csrf_exempt
+from django.utils.decorators import method_decorator
 
 from apps.listings.models import Listing
 from .models import AIConversation, AIMessage, AIGeneratedListing, AIPriceEstimate
 
 
+@method_decorator(csrf_exempt, name='dispatch')
 class AIChatView(View):
     """Real-time AI chatbot for real estate questions"""
 
     def get(self, request):
         return render(request, 'ai_assistant/chat.html')
-    
+
     def post(self, request):
-        message = request.POST.get('message')
+        message = request.POST.get('message') or ''
         conversation_type = request.POST.get('type', 'general')
 
         if not request.session.session_key:
@@ -26,50 +29,47 @@ class AIChatView(View):
 
         session_id = request.POST.get('session_id') or request.session.session_key or str(uuid.uuid4())
 
-        # Prepare Gemini client and system prompt
-        client = genai.Client(api_key=settings.GEMINI_API_KEY)
-        system_prompt = """
-        Wewe ni mtaalamu wa mali isiyokithiri nchini Tanzania.
-        Unajua sheria za ardhi, kodi, michakato ya kununua/kukodisha,
-        na soko la mali Tanzania. Jibu kwa Kiswahili au Kiingereza kulingana na lugha ya mtumiaji.
-
-        Mada unazoweza kujibu:
-        1. Mikataba ya upangaji (tenancy agreements)
-        2. Kodi ya mali (property tax, capital gains tax)
-        3. Mchakato wa kununua kiwanja
-        4. Sheria za ardhi nchini Tanzania
-        5. Bei za mali katika maeneo mbalimbali
-        6. Ushauri wa uwekezaji wa mali
-        """
-
-        # Get or create conversation
         conversation, _ = AIConversation.objects.get_or_create(
             session_id=session_id,
             defaults={
                 'user': request.user if request.user.is_authenticated else None,
-                'conversation_type': conversation_type
-            }
+                'conversation_type': conversation_type,
+            },
         )
 
-        # Build conversation history for the chat session
-        history = [
-            {
-                'role': 'system',
-                'parts': [
-                    {'text': system_prompt}
-                ]
-            }
-        ]
-        for msg in conversation.messages.order_by('created_at')[-10:]:
-            history.append({
-                'role': msg.role,
-                'parts': [
-                    {'text': msg.content}
-                ]
-            })
+        if not message.strip():
+            return JsonResponse({'response': 'Please provide a question.', 'session_id': session_id}, status=400)
 
-        # Generate response
+        fallback_response = (
+            'I can help with Tanzanian property guidance, pricing, and the next steps for a safe deal. '
+            'Try asking about pricing, paperwork, or an area like Dar es Salaam or Arusha.'
+        )
+
         try:
+            if not getattr(settings, 'GEMINI_API_KEY', None):
+                raise RuntimeError('Gemini API key is not configured')
+
+            client = genai.Client(api_key=settings.GEMINI_API_KEY)
+            system_prompt = """
+            Wewe ni mtaalamu wa mali isiyokithiri nchini Tanzania.
+            Unajua sheria za ardhi, kodi, michakato ya kununua/kukodisha,
+            na soko la mali Tanzania. Jibu kwa Kiswahili au Kiingereza kulingana na lugha ya mtumiaji.
+
+            Mada unazoweza kujibu:
+            1. Mikataba ya upangaji (tenancy agreements)
+            2. Kodi ya mali (property tax, capital gains tax)
+            3. Mchakato wa kununua kiwanja
+            4. Sheria za ardhi nchini Tanzania
+            5. Bei za mali katika maeneo mbalimbali
+            6. Ushauri wa uwekezaji wa mali
+            """
+
+            history = [
+                {'role': 'system', 'parts': [{'text': system_prompt}]}
+            ]
+            for msg in conversation.messages.order_by('created_at')[-10:]:
+                history.append({'role': msg.role, 'parts': [{'text': msg.content}]})
+
             chat = client.chats.create(model=settings.GEMINI_MODEL, history=history)
             response = chat.send_message(message)
 
@@ -91,28 +91,31 @@ class AIChatView(View):
                     return parsed.text
                 return ''
 
-            assistant_text = extract_content_text(response) or _('Samahani, hakuna jibu kwa sasa.')
+            assistant_text = extract_content_text(response) or fallback_response
 
-            # Save messages
             AIMessage.objects.create(conversation=conversation, role='user', content=message)
             ai_msg = AIMessage.objects.create(
                 conversation=conversation,
                 role='assistant',
                 content=assistant_text,
-                model_used=settings.GEMINI_MODEL
+                model_used=settings.GEMINI_MODEL,
             )
 
             return JsonResponse({
                 'response': assistant_text,
                 'session_id': session_id,
-                'message_id': str(ai_msg.id)
+                'message_id': str(ai_msg.id),
             })
-        
+
         except Exception as e:
+            AIMessage.objects.create(conversation=conversation, role='user', content=message)
+            AIMessage.objects.create(conversation=conversation, role='assistant', content=fallback_response)
             return JsonResponse({
+                'response': fallback_response,
+                'session_id': session_id,
+                'message': _('Samahani, kuna tatizo la muda. Tafadhali jaribu tena baadaye.'),
                 'error': str(e),
-                'message': _('Samahani, kuna tatizo la muda. Tafadhali jaribu tena baadaye.')
-            }, status=500)
+            })
 
 
 class GenerateListingView(LoginRequiredMixin, View):

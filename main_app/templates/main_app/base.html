@@ -1112,6 +1112,266 @@
             .hero-visual {
                 min-height: 360px;
             }
+
+            .dashboard-shell {
+                margin: 2.5rem 0 3rem;
+                padding: 2rem;
+                border-radius: 32px;
+                background: rgba(255,255,255,0.95);
+                box-shadow: var(--shadow);
+                border: 1px solid rgba(15,23,42,0.06);
+            }
+
+            .dashboard-copy h2 {
+                margin: 0.35rem 0 0.75rem;
+                font-size: clamp(1.8rem, 2.5vw, 2.4rem);
+            }
+
+            .dashboard-copy p {
+                margin: 0 0 1.2rem;
+                color: var(--text-secondary);
+                line-height: 1.75;
+            }
+
+            .metric-grid {
+                display: grid;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 1rem;
+                margin-bottom: 1.4rem;
+            }
+
+            .metric-card,
+            .dashboard-card {
+                padding: 1rem 1.1rem;
+                border-radius: 20px;
+                background: linear-gradient(135deg, rgba(16,185,129,0.11), rgba(6,78,59,0.04));
+                border: 1px solid rgba(15,23,42,0.06);
+            }
+
+            .metric-card strong {
+                display: block;
+                font-size: 1.3rem;
+                margin-bottom: 0.3rem;
+            }
+
+            .dashboard-grid {
+                display: grid;
+                grid-template-columns: 1.4fr 0.9fr;
+                gap: 1rem;
+            }
+
+            .map-shell {
+                min-height: 320px;
+                border-radius: 24px;
+                overflow: hidden;
+                border: 1px solid rgba(15,23,42,0.08);
+            }
+
+            .leaflet-map {
+                width: 100%;
+                height: 320px;
+            }
+
+            .dashboard-pill-list {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 0.6rem;
+            }
+
+            .dashboard-pill-list span,
+            .listing-list li {
+                border-radius: 999px;
+                padding: 0.55rem 0.8rem;
+                background: white;
+                border: 1px solid rgba(15,23,42,0.08);
+                display: inline-flex;
+                align-items: center;
+            }
+
+            .listing-list {
+                list-style: none;
+                padding: 0;
+                margin: 0.6rem 0 0;
+                display: grid;
+                gap: 0.65rem;
+            }
+
+            .listing-list li {
+                border-radius: 16px;
+                padding: 0.8rem 0.95rem;
+                display: flex;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.25rem;
+            }
+
+            .listing-list span {
+                color: var(--text-secondary);
+                font-size: 0.9rem;
+            }
+
+            .persona-actions {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 0.6rem;
+                margin-top: 0.8rem;
+            }
+
+            .auth-shell {
+                display: grid;
+                grid-template-columns: 1.1fr 0.9fr;
+                gap: 1.5rem;
+                padding: 2rem;
+                border-radius: 32px;
+                background: rgba(255,255,255,0.97);
+                box-shadow: var(--shadow);
+                border: 1px solid rgba(15,23,42,0.06);
+            }
+
+            .auth-dalali {
+                background: linear-gradient(135deg, rgba(16,185,129,0.12), rgba(255,255,255,0.95));
+            }
+
+            .auth-client {
+                background: linear-gradient(135deg, rgba(14,116,144,0.12), rgba(255,255,255,0.95));
+            }
+
+            .auth-enterprise {
+                background: linear-gradient(135deg, rgba(124,58,237,0.12), rgba(255,255,255,0.95));
+            }
+
+            .auth-hero h1 {
+                margin: 0.6rem 0 0.7rem;
+                font-size: clamp(1.9rem, 3vw, 2.7rem);
+            }
+
+            .auth-hero p,
+            .auth-hero li {
+                color: var(--text-secondary);
+                line-height: 1.75;
+            }
+
+            .auth-pill {
+                display: inline-flex;
+                padding: 0.5rem 0.85rem;
+                border-radius: 999px;
+                background: rgba(15,23,42,0.08);
+                font-size: 0.82rem;
+                font-weight: 700;
+                text-transform: uppercase;
+                letter-spacing: 0.12em;
+            }
+
+            .auth-card {
+                padding: 1.4rem;
+                border-radius: 24px;
+                background: rgba(255,255,255,0.95);
+                border: 1px solid rgba(15,23,42,0.08);
+            }
+
+            .auth-tabs {
+                display: flex;
+                gap: 0.6rem;
+                margin-bottom: 1rem;
+            }
+
+            .auth-tabs a {
+                padding: 0.7rem 0.95rem;
+                border-radius: 999px;
+                background: rgba(15,23,42,0.05);
+                font-weight: 600;
+            }
+
+            .auth-tabs .active {
+                background: var(--accent);
+                color: white;
+            }
+
+            .auth-form {
+                display: grid;
+                gap: 0.8rem;
+                margin-bottom: 1rem;
+            }
+
+            .auth-form-alt {
+                border-top: 1px solid rgba(15,23,42,0.08);
+                padding-top: 1rem;
+            }
+
+            .auth-form input {
+                width: 100%;
+                padding: 0.9rem 1rem;
+                border-radius: 16px;
+                border: 1px solid rgba(15,23,42,0.12);
+            }
+
+            .auth-form-hidden {
+                display: none;
+            }
+
+            .auth-form-active {
+                animation: fadeIn 220ms ease;
+            }
+
+            .auth-tab {
+                border: none;
+                cursor: pointer;
+                padding: 0.7rem 0.95rem;
+                border-radius: 999px;
+                background: rgba(15,23,42,0.05);
+                color: var(--text-primary);
+                transition: all 180ms ease;
+            }
+
+            .auth-tab.active {
+                background: var(--accent);
+                color: white;
+            }
+
+            .auth-brand {
+                display: flex;
+                align-items: center;
+                gap: 0.8rem;
+                margin-bottom: 1rem;
+                padding: 0.8rem 0.9rem;
+                border-radius: 16px;
+                background: rgba(15,23,42,0.04);
+            }
+
+            .auth-brand-mark {
+                display: inline-grid;
+                place-items: center;
+                width: 42px;
+                height: 42px;
+                border-radius: 50%;
+                background: linear-gradient(135deg, var(--accent), #0f766e);
+                color: white;
+                font-weight: 700;
+            }
+
+            .auth-hero-image {
+                height: 220px;
+                border-radius: 24px;
+                margin: 1rem 0;
+                background-size: cover;
+                background-position: center;
+                box-shadow: 0 16px 40px rgba(15,23,42,0.16);
+            }
+
+            @keyframes fadeIn {
+                from { opacity: 0; transform: translateY(6px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+
+            @media (max-width: 900px) {
+                .auth-shell {
+                    grid-template-columns: 1fr;
+                }
+                .dashboard-grid,
+                .metric-grid {
+                    grid-template-columns: 1fr;
+                }
+            }
         }
     </style>
 </head>
@@ -1164,6 +1424,23 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('.auth-tabs').forEach((tabs) => {
+                const buttons = tabs.querySelectorAll('.auth-tab');
+                const forms = tabs.closest('.auth-card').querySelectorAll('.auth-form');
+
+                buttons.forEach((button) => {
+                    button.addEventListener('click', () => {
+                        const mode = button.dataset.mode;
+                        buttons.forEach((btn) => btn.classList.toggle('active', btn === button));
+                        forms.forEach((form) => {
+                            const isActive = form.dataset.form === mode;
+                            form.classList.toggle('auth-form-hidden', !isActive);
+                            form.classList.toggle('auth-form-active', isActive);
+                        });
+                    });
+                });
+            });
+
             const widget = document.getElementById('chat-widget');
             const panel = document.getElementById('chat-panel');
             const toggle = document.getElementById('chat-toggle');

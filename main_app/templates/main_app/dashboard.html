@@ -1,0 +1,36 @@
+{% extends 'main_app/base.html' %}
+{% block content %}
+<div class="page-shell">
+  <div class="hero-panel">
+    <div class="hero-heritage">
+      <div class="hero-copy">
+        <span class="auth-pill">{{ config.title }}</span>
+        <h1>Welcome back, {{ request.user.first_name|default:request.user.username }}.</h1>
+        <p>Your {{ persona }} workspace is ready. Track listings, manage conversations, and keep your next move moving.</p>
+      </div>
+    </div>
+    <div class="auth-card">
+      <div class="auth-brand">
+        <span class="auth-brand-mark">DF</span>
+        <div>
+          <strong>Dalali Faster</strong>
+          <p>{{ config.title }}</p>
+        </div>
+      </div>
+      <ul>
+        {% if persona == 'dalali' %}
+          <li>Agency: {{ user_role.agency_name|default:'Pending setup' }}</li>
+          <li>Phone: {{ user_role.phone|default:'Add a contact number' }}</li>
+        {% elif persona == 'client' %}
+          <li>Interested in: {{ user_role.property_type|default:'Your preferred property type' }}</li>
+          <li>Region: {{ user_role.region|default:'Add your preferred area' }}</li>
+        {% else %}
+          <li>Company: {{ user_role.company_name|default:'Pending setup' }}</li>
+          <li>Region: {{ user_role.region|default:'Add your operating region' }}</li>
+        {% endif %}
+      </ul>
+      <a class="button button-primary" href="{% url 'listings:home' %}">Open marketplace</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

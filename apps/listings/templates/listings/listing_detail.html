@@ -19,15 +19,28 @@
 
 <div class="wrap detail pull-up">
   <div>
-    <div class="detail-media">
-      {% if listing.image_url %}
+    {% with photos=listing.gallery %}
+    <div class="detail-media"{% if photos|length > 1 %} data-gallery{% endif %}>
+      {% if photos %}
+        <img src="{{ photos.0.url }}" alt="Photo 1 of {{ listing.title }}" width="{{ photos.0.width }}" height="{{ photos.0.height }}" data-gallery-main>
+      {% elif listing.image_url %}
         <img src="{{ listing.image_url }}" alt="Photo of {{ listing.title }}" width="1200" height="750">
       {% else %}
         <div class="art" data-cat="{{ listing.category }}">
           <svg class="icon" aria-hidden="true"><use href="#{% if listing.category == 'stay' %}i-bed{% elif listing.category == 'car' %}i-car{% else %}i-land{% endif %}"/></svg>
         </div>
       {% endif %}
+      {% if listing.is_sample %}<span class="sample-tag">Sample listing</span>{% endif %}
     </div>
+    {% if photos|length > 1 %}
+      <ul class="thumbs" aria-label="More photos">
+        {% for photo in photos %}<li><button type="button" class="thumb{% if forloop.first %} is-on{% endif %}" data-src="{{ photo.url }}" data-alt="Photo {{ forloop.counter }} of {{ listing.title }}" aria-label="Show photo {{ forloop.counter }}"{% if forloop.first %} aria-current="true"{% endif %}><img src="{{ photo.url }}" alt="" loading="lazy" width="120" height="80"></button></li>{% endfor %}
+      </ul>
+    {% endif %}
+    {% endwith %}
+    {% if listing.is_sample %}
+      <p class="sample-note"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg> This is a sample listing that shows how Dalali Faster works. It is not a real offer, and the photo shows a similar place, not this one.</p>
+    {% endif %}
     <div class="detail-body">
       <dl class="facts">
         <div><dt>Category</dt><dd>{{ category.label }}</dd></div>
@@ -37,6 +50,41 @@
       <h2 style="font-size:var(--step-2)">About this {% if listing.category == 'stay' %}stay{% elif listing.category == 'car' %}car{% else %}plot{% endif %}</h2>
       {% if listing.description %}{{ listing.description|linebreaks }}{% else %}<p>The seller hasn't added details yet. Ask them directly.</p>{% endif %}
     </div>
+
+    <section class="getting-there" id="getting-there" aria-labelledby="getting-there-title">
+      <h2 id="getting-there-title">Getting there <span class="sw">Usafiri</span></h2>
+      <p>Visit before you pay. Pick how you want to get there.</p>
+      <div class="ride-options">
+        <a class="ride" href="{{ listing.directions_url }}" target="_blank" rel="noopener">
+          <svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>
+          <span><strong>Directions</strong><small>Open Google Maps to {{ listing.region|default:'Tanzania' }}</small></span>
+        </a>
+        <a class="ride" href="https://bolt.eu/" target="_blank" rel="noopener">
+          <svg class="icon" aria-hidden="true"><use href="#i-car"/></svg>
+          <span><strong>Ride with Bolt</strong><small>Open the Bolt app and set {{ listing.region|default:'the area' }} as your stop</small></span>
+        </a>
+        <a class="ride is-primary" href="#pickup-form">
+          <svg class="icon" aria-hidden="true"><use href="#i-user"/></svg>
+          <span><strong>Dalali pickup</strong><small>A trusted driver picks you up and takes you to see it</small></span>
+        </a>
+      </div>
+      <form class="form-card pickup-form" id="pickup-form" method="post" action="{% url 'listings:pickup' listing.pk %}" novalidate>
+        {% csrf_token %}
+        <h3>Request a pickup</h3>
+        {% if pickup_form.errors %}<p class="form-error-summary" role="alert">Please fix the fields marked below.</p>{% endif %}
+        <div class="field-row">
+          {% for field in pickup_form %}
+            <div class="field{% if field.name == 'note' or field.name == 'pickup_place' %} span-2{% endif %}">
+              <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span class="req" aria-hidden="true">*</span>{% endif %}</label>
+              {{ field }}
+              {{ field.errors }}
+            </div>
+          {% endfor %}
+        </div>
+        <button class="btn btn-violet" type="submit"><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg> Request pickup</button>
+        <p class="help">The dalali calls you to confirm the ride and the fare before anyone drives.</p>
+      </form>
+    </section>
   </div>
 
   <aside class="form-card contact-card" aria-labelledby="contact-title">

@@ -170,3 +170,20 @@
     }, 7000);
   });
 })();
+
+// Listing gallery: click a thumbnail to show it large.
+(function () {
+  document.querySelectorAll('.thumbs').forEach(function (list) {
+    var main = list.parentNode.querySelector('[data-gallery-main]');
+    if (!main) return;
+    list.addEventListener('click', function (event) {
+      var btn = event.target.closest('.thumb');
+      if (!btn) return;
+      main.src = btn.dataset.src;
+      main.alt = btn.dataset.alt;
+      list.querySelectorAll('.thumb').forEach(function (t) { t.classList.remove('is-on'); t.removeAttribute('aria-current'); });
+      btn.classList.add('is-on');
+      btn.setAttribute('aria-current', 'true');
+    });
+  });
+})();

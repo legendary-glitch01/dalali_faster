@@ -80,3 +80,91 @@ class AIChatFallbackTests(TestCase):
         response = self.client.post('/ai/chat/', {'message': 'Plot in Dar under 10M'})
         self.assertEqual(response.status_code, 200)
         self.assertIn('response', response.json())
+
+
+def _jpeg(color='orange', size=(2400, 1600)):
+    from io import BytesIO
+    from PIL import Image
+    from django.core.files.uploadedfile import SimpleUploadedFile
+    buf = BytesIO()
+    Image.new('RGB', size, color).save(buf, 'JPEG')
+    return SimpleUploadedFile('plot.jpg', buf.getvalue(), content_type='image/jpeg')
+
+
+class ListingPhotoTests(TestCase):
+    def setUp(self):
+        self.user = get_user_model().objects.create_user(username='photo_seller', password='secret123')
+        self.client.login(username='photo_seller', password='secret123')
+
+    def _create(self, **extra):
+        data = {'category': 'land', 'title': 'Plot with photos', 'region': 'Arusha', 'price': '9000000',
+                'status': 'available', 'description': 'Flat plot.', 'contact_phone': '0712345678'}
+        data.update(extra)
+        return self.client.post('/listings/create/', data)
+
+    def test_uploaded_photos_are_resized_served_and_shown(self):
+        from apps.listings.models import ListingPhoto
+        response = self._create(photos=[_jpeg('orange'), _jpeg('green')])
+        self.assertEqual(response.status_code, 302)
+        listing = Listing.objects.get(title='Plot with photos')
+        photos = list(listing.photos.all())
+        self.assertEqual(len(photos), 2)
+        self.assertLessEqual(max(photos[0].width, photos[0].height), 1600)
+        served = self.client.get(photos[0].url)
+        self.assertEqual(served['Content-Type'], 'image/webp')
+        self.assertIn('immutable', served['Cache-Control'])
+        detail = self.client.get(f'/listings/{listing.pk}/')
+        self.assertContains(detail, 'data-gallery-main')
+        self.assertContains(self.client.get('/listings/'), photos[0].url)
+        # Removing one photo on edit keeps the other.
+        edit = {'category': 'land', 'title': 'Plot with photos', 'region': 'Arusha', 'price': '9000000',
+                'status': 'available', 'description': 'Flat plot.', 'contact_phone': '0712345678',
+                'remove_photos': [photos[0].pk]}
+        self.assertEqual(self.client.post(f'/listings/{listing.pk}/edit/', edit).status_code, 302)
+        self.assertEqual(list(ListingPhoto.objects.filter(listing=listing)), [photos[1]])
+
+    def test_non_image_and_too_many_photos_are_rejected(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        bad = SimpleUploadedFile('notes.jpg', b'not an image', content_type='image/jpeg')
+        response = self._create(photos=[bad])
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'not a photo we can read')
+        response = self._create(photos=[_jpeg(size=(50, 50)) for _ in range(7)])
+        self.assertContains(response, 'up to 6 photos')
+        self.assertFalse(Listing.objects.exists())
+
+
+class PickupRequestTests(TestCase):
+    def setUp(self):
+        owner = get_user_model().objects.create_user(username='dalali_owner', password='secret123')
+        self.listing = Listing.objects.create(owner=owner, category='stay', title='Beach room', region='Zanzibar', price=90000)
+
+    def _post(self, **extra):
+        from datetime import timedelta
+        from django.utils import timezone
+        data = {'name': 'Neema', 'phone': '0754000111', 'pickup_place': 'Airport arrivals',
+                'pickup_time': (timezone.localtime() + timedelta(days=1)).strftime('%Y-%m-%dT%H:%M'),
+                'passengers': 2, 'note': ''}
+        data.update(extra)
+        return self.client.post(f'/listings/{self.listing.pk}/pickup/', data)
+
+    def test_detail_page_offers_ways_to_get_there(self):
+        page = self.client.get(f'/listings/{self.listing.pk}/')
+        self.assertContains(page, 'Getting there')
+        self.assertContains(page, 'google.com/maps/dir/?api=1&amp;destination=Zanzibar%2C%20Tanzania')
+        self.assertContains(page, 'Request a pickup')
+
+    def test_pickup_request_is_saved_and_shown_to_the_owner(self):
+        response = self._post()
+        self.assertRedirects(response, f'/listings/{self.listing.pk}/#getting-there', fetch_redirect_response=False)
+        pickup = self.listing.pickups.get()
+        self.assertEqual((pickup.name, pickup.passengers, pickup.status), ('Neema', 2, 'new'))
+        self.assertEqual(pickup.whatsapp_number, '255754000111')
+        self.client.login(username='dalali_owner', password='secret123')
+        self.assertContains(self.client.get('/listings/mine/'), 'Airport arrivals')
+
+    def test_pickup_in_the_past_is_rejected(self):
+        response = self._post(pickup_time='2020-01-01T10:00')
+        self.assertEqual(response.status_code, 400)
+        self.assertContains(response, 'Pick a time in the future', status_code=400)
+        self.assertFalse(self.listing.pickups.exists())

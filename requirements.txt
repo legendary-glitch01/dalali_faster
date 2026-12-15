@@ -8,3 +8,4 @@ psycopg2-binary
 sqlparse>=0.4.4
 pytz
 requests
+Pillow>=11.0

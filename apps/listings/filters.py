@@ -97,5 +97,12 @@ def apply_filters(queryset, filters):
     return queryset
 
 
+def with_photos(queryset):
+    """Prefetch each listing's photos without loading the image bytes."""
+    from django.db.models import Prefetch
+    from .models import ListingPhoto
+    return queryset.prefetch_related(Prefetch('photos', queryset=ListingPhoto.objects.defer('data')))
+
+
 def public_listings():
-    return Listing.objects.filter(status__in=['available', 'reserved']).select_related('owner')
+    return with_photos(Listing.objects.filter(status__in=['available', 'reserved']).select_related('owner'))

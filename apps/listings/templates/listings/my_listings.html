@@ -5,7 +5,7 @@
 {% block content %}
 <section class="band dark page-top">
   {% include 'main_app/partials/scene.html' with scene='kilimanjaro' %}
-  <div class="wrap section-head" style="margin:0">
+  <div class="wrap section-head" style="margin-block:0">
     <div>
       <h1>My listings</h1>
       <p class="lede">Everything you have put on Dalali Faster.</p>
@@ -33,6 +33,29 @@
         </tbody>
       </table>
     </div>
+    <h2 class="pickups-title" id="pickups-title">Pickup requests</h2>
+    {% if pickups %}
+    <div class="table-wrap">
+      <table class="data">
+        <caption class="sr-only">Rides buyers asked for</caption>
+        <thead><tr><th scope="col">Who</th><th scope="col">To see</th><th scope="col">Pick up at</th><th scope="col">When</th><th scope="col">People</th><th scope="col">Status</th></tr></thead>
+        <tbody>
+          {% for pickup in pickups %}
+            <tr>
+              <td>{{ pickup.name }}<br><small>{% if pickup.whatsapp_number %}<a class="link" href="https://wa.me/{{ pickup.whatsapp_number }}?text={{ 'Hello, about your pickup to see '|add:pickup.listing.title|urlencode }}" target="_blank" rel="noopener">{{ pickup.phone }}</a>{% else %}{{ pickup.phone }}{% endif %}</small></td>
+              <td><a class="link" href="{% url 'listings:detail' pickup.listing.pk %}">{{ pickup.listing.title|truncatechars:40 }}</a></td>
+              <td>{{ pickup.pickup_place }}{% if pickup.note %}<br><small>{{ pickup.note|truncatechars:60 }}</small>{% endif %}</td>
+              <td class="num">{{ pickup.pickup_time|date:'j M, H:i' }}</td>
+              <td class="num">{{ pickup.passengers }}</td>
+              <td><span class="status {{ pickup.status }}">{{ pickup.get_status_display }}</span></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+      <p class="help">When a buyer asks for a ride to one of your listings, it shows up here.</p>
+    {% endif %}
   {% else %}
     <div class="empty">
       <h2 style="font-size:var(--step-2)">You haven't listed anything yet</h2>

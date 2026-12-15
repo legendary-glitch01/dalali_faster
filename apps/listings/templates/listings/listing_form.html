@@ -13,18 +13,26 @@
 </section>
 
 <div class="wrap pull-up" style="max-width:760px;padding-bottom:4rem">
-  <form class="form-card" method="post" novalidate>
+  <form class="form-card" method="post" enctype="multipart/form-data" novalidate>
     {% csrf_token %}
     {% if form.errors %}<p class="form-error-summary" role="alert" tabindex="-1" id="form-errors">Please fix the fields marked below.</p>{% endif %}
     {{ form.non_field_errors }}
     {% for field in form %}
       {% if field.name == 'region' %}<div class="field-row">{% endif %}
+      {% if field.name == 'remove_photos' %}
+      <fieldset class="field photo-picker">
+        <legend>{{ field.label }}</legend>
+        <ul>{% for photo in field.field.queryset %}<li><label><img src="{{ photo.url }}" alt="Photo {{ forloop.counter }}" width="120" height="80"><span><input type="checkbox" name="remove_photos" value="{{ photo.pk }}"> Remove</span></label></li>{% endfor %}</ul>
+        {{ field.errors }}
+      </fieldset>
+      {% else %}
       <div class="field">
         <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span class="req" aria-hidden="true">*</span>{% endif %}</label>
         {{ field }}
         {% if field.help_text %}<p class="help">{{ field.help_text }}</p>{% endif %}
         {{ field.errors }}
       </div>
+      {% endif %}
       {% if field.name == 'price' %}</div>{% endif %}
     {% endfor %}
     <datalist id="df-region-list">{% for region in df_regions %}<option value="{{ region }}">{% endfor %}</datalist>

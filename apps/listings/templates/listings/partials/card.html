@@ -1,13 +1,14 @@
 <article class="card">
   <div class="card-media">
-    {% if listing.image_url %}
-      <img src="{{ listing.image_url }}" alt="" loading="lazy" width="640" height="400">
+    {% if listing.cover_url %}
+      <img src="{{ listing.cover_url }}" alt="" loading="lazy" width="640" height="400">
     {% else %}
       <div class="art" data-cat="{{ listing.category }}">
         <svg class="icon" aria-hidden="true"><use href="#{% if listing.category == 'stay' %}i-bed{% elif listing.category == 'car' %}i-car{% else %}i-land{% endif %}"/></svg>
       </div>
     {% endif %}
     <span class="card-tag{% if listing.status == 'reserved' %} reserved{% endif %}">{% if listing.status == 'reserved' %}Reserved{% else %}{{ listing.get_category_display }}{% endif %}</span>
+    {% if listing.is_sample %}<span class="sample-tag" title="A demo listing that shows how the site works">Sample</span>{% endif %}
   </div>
   <div class="card-body">
     <div class="card-price">TSh {{ listing.price|floatformat:"0g" }}{% if listing.price_suffix %}<small>{{ listing.price_suffix }}</small>{% endif %}</div>

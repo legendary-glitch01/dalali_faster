@@ -4,6 +4,7 @@
 
 {% block content %}
 <section class="band dark page-top">
+  {% include 'main_app/partials/scene.html' with scene='beadwork' %}
   <div class="wrap">
     <p class="hero-karibu"><span>Karibu</span> {{ config.title }}</p>
     <h1>Habari, {{ request.user.first_name|default:request.user.username }}.</h1>

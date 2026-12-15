@@ -5,6 +5,7 @@
 
 {% block content %}
 <section class="band dark page-top">
+  {% include 'main_app/partials/scene.html' with cat=listing.category %}
   <div class="wrap">
     <ol class="crumbs">
       <li><a href="{% url 'main_app:index' %}">Home</a></li>

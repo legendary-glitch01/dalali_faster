@@ -2,6 +2,7 @@
 
 {% block content %}
 <section class="hero dark page-top" aria-labelledby="hero-title">
+  {% include 'main_app/partials/scene.html' with scene='kilimanjaro' %}
   <div class="wrap hero-inner">
     <div>
       <p class="hero-karibu"><span>Karibu</span> Tanzania and East Africa</p>
@@ -88,6 +89,7 @@
 </section>
 
 <section class="section dark" aria-labelledby="how-title">
+  {% include 'main_app/partials/scene.html' with scene='contours' %}
   <div class="wrap">
     <div class="steps-title">
       <h2 id="how-title">How a digital dalali works</h2>
@@ -171,15 +173,16 @@
   </div>
 </section>
 
-<section class="section dark" aria-labelledby="regions-title">
+<section class="section dark regions-section" aria-labelledby="regions-title">
+  {% include 'main_app/partials/scene.html' with scene='zanzibar' %}
   <div class="wrap">
     <div class="section-head">
       <h2 id="regions-title">From Kariakoo to Kigali</h2>
       <p>Browse by the place you want to be.</p>
     </div>
-    <nav class="region-strip" aria-labelledby="regions-title">
+    <div class="region-panel"><nav class="region-strip" aria-labelledby="regions-title">
       {% for region in df_regions %}<a href="{% url 'listings:search' %}?region={{ region|urlencode }}">{{ region }}</a>{% endfor %}
-    </nav>
+    </nav></div>
   </div>
 </section>
 

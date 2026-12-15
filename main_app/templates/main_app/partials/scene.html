@@ -1,0 +1,2 @@
+{# Animated Tanzania scene behind a page header. Param: scene (file name in main_app/scenes/), or cat (land|stay|car) to pick one. #}
+<div class="scene" aria-hidden="true">{% if cat == 'land' %}{% include 'main_app/scenes/serengeti.html' %}{% elif cat == 'stay' %}{% include 'main_app/scenes/zanzibar.html' %}{% elif cat == 'car' %}{% include 'main_app/scenes/baobab.html' %}{% elif scene %}{% with 'main_app/scenes/'|add:scene|add:'.html' as tpl %}{% include tpl %}{% endwith %}{% else %}{% include 'main_app/scenes/crater.html' %}{% endif %}</div>

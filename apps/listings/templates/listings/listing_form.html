@@ -4,6 +4,7 @@
 
 {% block content %}
 <section class="band dark page-top">
+  {% include 'main_app/partials/scene.html' with scene='kilimanjaro' %}
   <div class="wrap">
     <ol class="crumbs"><li><a href="{% url 'listings:mine' %}">My listings</a></li><li aria-current="page">{% if object %}Edit{% else %}New{% endif %}</li></ol>
     <h1>{% if object %}Edit “{{ object.title }}”{% else %}Add a listing{% endif %}</h1>

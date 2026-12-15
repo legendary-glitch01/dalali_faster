@@ -52,6 +52,10 @@ class PhotoSceneTests(TestCase):
         from .photos import PHOTO_SETS, credits
         info = credits()
         static_dir = Path(settings.BASE_DIR) / 'main_app' / 'static' / 'img' / 'scenes'
+        samples = Path(settings.BASE_DIR) / 'main_app' / 'static' / 'img' / 'samples'
+        for slug, photo in info.items():
+            if photo.get('kind') == 'sample':
+                self.assertTrue((samples / f'{slug}.webp').exists(), f'{slug}.webp missing')
         for name, slugs in PHOTO_SETS.items():
             for slug in slugs:
                 self.assertIn(slug, info, f'{slug} in set {name} has no credit')

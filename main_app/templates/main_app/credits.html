@@ -12,7 +12,7 @@
   <ul class="credit-list">
     {% for p in photos %}
     <li class="credit">
-      <img src="{% static 'img/scenes/' %}{{ p.slug }}-960.webp" alt="{{ p.place }}" loading="lazy" width="320" height="200">
+      <img src="{% if p.kind == 'sample' %}{% static 'img/samples/' %}{{ p.slug }}.webp{% else %}{% static 'img/scenes/' %}{{ p.slug }}-960.webp{% endif %}" alt="{{ p.place }}" loading="lazy" width="320" height="200">
       <div>
         <strong>{{ p.place }}</strong>
         <span>Photo by {{ p.artist }}, <a href="{{ p.source }}" rel="noopener" target="_blank">{{ p.license }}</a></span>
@@ -20,6 +20,6 @@
     </li>
     {% endfor %}
   </ul>
-  <p class="credit-note">Photos are resized and shown with a soft tint. Each link opens the original photo and its licence.</p>
+  <p class="credit-note">Photos are resized and shown with a soft tint. Photos on sample listings show similar places, not the listed ones. Each link opens the original photo and its licence.</p>
 </div>
 {% endblock %}

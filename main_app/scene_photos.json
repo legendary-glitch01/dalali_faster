@@ -103,5 +103,61 @@
   "artist": "Kyle Taylor",
   "license": "CC BY 2.0",
   "source": "https://commons.wikimedia.org/wiki/File:Kilimanjaro_(16153759389).jpg"
+ },
+ {
+  "slug": "lion-serengeti",
+  "place": "Male lion, Serengeti National Park",
+  "artist": "Giles Laurent",
+  "license": "CC BY-SA 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:002_Male_Lion_prowling_in_the_Serengeti_National_Park_Photo_by_Giles_Laurent.jpg",
+  "kind": "scene"
+ },
+ {
+  "slug": "lion-king-serengeti",
+  "place": "Lion in the Serengeti grass",
+  "artist": "Giles Laurent",
+  "license": "CC BY-SA 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:002_The_lion_king_Snyggve_in_the_Serengeti_National_Park_Photo_by_Giles_Laurent.jpg",
+  "kind": "scene"
+ },
+ {
+  "slug": "sunrise-serengeti-2",
+  "place": "Sunrise over the Serengeti plains",
+  "artist": "Giles Laurent",
+  "license": "CC BY-SA 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:004_Sunrise_at_Serengeti_National_Park_Photo_by_Giles_Laurent.jpg",
+  "kind": "scene"
+ },
+ {
+  "slug": "stay-ocean",
+  "place": "Ocean view from a hotel terrace, Tanzania",
+  "artist": "Eric Kilby",
+  "license": "CC BY-SA 2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Ocean_View_at_the_Tanzanian_Hotel.jpg",
+  "kind": "sample"
+ },
+ {
+  "slug": "stay-lodge",
+  "place": "Manga Bay Lodge, Tanzania",
+  "artist": "Josefito123",
+  "license": "CC BY 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Hotel_Manga_Bay_Lodge_en_Mag%27ula_B_20251211_122423.jpg",
+  "kind": "sample"
+ },
+ {
+  "slug": "car-safari",
+  "place": "Safari vehicle on the road to the Serengeti",
+  "artist": "RahimMngwaya",
+  "license": "CC BY-SA 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:A_tourism_vehicle_heading_to_Serengeti_national_park.jpg",
+  "kind": "sample"
+ },
+ {
+  "slug": "car-4x4",
+  "place": "4x4 at a baobab, Tanzania",
+  "artist": "Shahir Chundra",
+  "license": "CC BY-SA 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Community_visits_from_local_mine.jpg",
+  "kind": "sample"
  }
 ]

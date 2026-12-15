@@ -45,6 +45,7 @@ SAMPLE_PHOTOS = {
     'Oceanfront suite, Masaki': 'img/samples/stay-ocean.webp',
     'Toyota IST 2008, low mileage': 'img/samples/car-wash.webp',
     'Toyota Land Cruiser Prado TX 2016': 'img/samples/car-safari.webp',
+    'Toyota Hilux double cabin 2021': 'img/samples/car-4x4.webp',
 }
 
 

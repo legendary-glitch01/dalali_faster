@@ -29,7 +29,7 @@ class AIChatView(View):
 
         session_id = request.POST.get('session_id') or request.session.session_key or str(uuid.uuid4())
 
-        conversation, _ = AIConversation.objects.get_or_create(
+        conversation, _created = AIConversation.objects.get_or_create(
             session_id=session_id,
             defaults={
                 'user': request.user if request.user.is_authenticated else None,
@@ -64,13 +64,17 @@ class AIChatView(View):
             6. Ushauri wa uwekezaji wa mali
             """
 
+            recent = list(conversation.messages.order_by('-created_at')[:10])[::-1]
             history = [
-                {'role': 'system', 'parts': [{'text': system_prompt}]}
+                {'role': 'model' if msg.role == 'assistant' else 'user', 'parts': [{'text': msg.content}]}
+                for msg in recent if msg.role in ('user', 'assistant')
             ]
-            for msg in conversation.messages.order_by('created_at')[-10:]:
-                history.append({'role': msg.role, 'parts': [{'text': msg.content}]})
 
-            chat = client.chats.create(model=settings.GEMINI_MODEL, history=history)
+            chat = client.chats.create(
+                model=settings.GEMINI_MODEL,
+                config={'system_instruction': system_prompt},
+                history=history,
+            )
             response = chat.send_message(message)
 
             def extract_content_text(genai_response):
@@ -114,7 +118,6 @@ class AIChatView(View):
                 'response': fallback_response,
                 'session_id': session_id,
                 'message': _('Samahani, kuna tatizo la muda. Tafadhali jaribu tena baadaye.'),
-                'error': str(e),
             })
 
 

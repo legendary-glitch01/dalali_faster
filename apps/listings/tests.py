@@ -73,3 +73,10 @@ class BrowsePageTests(TestCase):
         self.assertRedirects(response, '/listings/mine/')
         car = Listing.objects.get(title='Vitz 2010')
         self.assertEqual(car.whatsapp_number, '255712345678')
+
+
+class AIChatFallbackTests(TestCase):
+    def test_chat_without_key_returns_fallback_answer(self):
+        response = self.client.post('/ai/chat/', {'message': 'Plot in Dar under 10M'})
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('response', response.json())

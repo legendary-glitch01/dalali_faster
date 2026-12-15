@@ -1,0 +1,102 @@
+{% extends 'main_app/base.html' %}
+
+{% block title %}{% if active_category %}{{ active_category.label }}{% elif query %}“{{ query }}”{% else %}All listings{% endif %} · Dalali Faster{% endblock %}
+
+{% block content %}
+<section class="band dark page-top">
+  <div class="wrap">
+    <ol class="crumbs">
+      <li><a href="{% url 'main_app:index' %}">Home</a></li>
+      {% if active_category %}<li><a href="{% url 'listings:home' %}">Listings</a></li><li aria-current="page">{{ active_category.label }}</li>
+      {% else %}<li aria-current="page">Listings</li>{% endif %}
+    </ol>
+    {% if active_category %}
+      <h1>{{ active_category.label }} <span class="sw" lang="sw">{{ active_category.sw }}</span></h1>
+      <p class="lede">{{ active_category.blurb }}</p>
+    {% elif query %}
+      <h1>Results for “{{ query }}”</h1>
+      <p class="lede">Plots, stays and cars that match your search.</p>
+    {% else %}
+      <h1>Everything on Dalali Faster</h1>
+      <p class="lede">Plots, stays and cars from dalalis, hotels and sellers across East Africa.</p>
+    {% endif %}
+  </div>
+</section>
+
+<div class="wrap browse pull-up">
+  <aside class="filters form-card" aria-labelledby="filters-title">
+    <h2 id="filters-title">Narrow it down</h2>
+    <nav class="seg" aria-label="Category">
+      <a href="{% url 'listings:home' %}" {% if not filters.category %}aria-current="true"{% endif %}>
+        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>Everything</a>
+      {% for cat in df_categories %}
+        <a href="{% url 'listings:category' cat.slug %}" {% if filters.category == cat.slug %}aria-current="true"{% endif %}>
+          <svg class="icon" aria-hidden="true"><use href="#{% if cat.slug == 'stay' %}i-bed{% elif cat.slug == 'car' %}i-car{% else %}i-land{% endif %}"/></svg>{{ cat.label }}</a>
+      {% endfor %}
+    </nav>
+    <details class="more-filters" open data-filters>
+    <summary>Budget, area and keyword</summary>
+    <form method="get" action="{{ request.path }}">
+      <div class="field">
+        <label for="f-q">Keyword</label>
+        <input id="f-q" type="search" name="q" value="{{ filters.q }}" placeholder="Beach, Prado, title deed…">
+      </div>
+      <div class="field">
+        <label for="f-region">Area</label>
+        <select id="f-region" name="region">
+          <option value="">Anywhere</option>
+          {% for region in df_regions %}<option {% if filters.region == region %}selected{% endif %}>{{ region }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="f-min">Min TSh</label>
+          <input id="f-min" type="number" name="min_price" min="0" step="1000" inputmode="numeric" value="{{ filters.min_price|default_if_none:''|floatformat:'0' }}">
+        </div>
+        <div class="field">
+          <label for="f-max">Max TSh</label>
+          <input id="f-max" type="number" name="max_price" min="0" step="1000" inputmode="numeric" value="{{ filters.max_price|default_if_none:''|floatformat:'0' }}">
+        </div>
+      </div>
+      <button class="btn btn-violet" type="submit" style="width:100%">Show results</button>
+      {% if querystring %}<p style="margin:0.75rem 0 0;text-align:center"><a class="link" href="{{ request.path }}">Clear filters</a></p>{% endif %}
+    </form>
+    </details>
+  </aside>
+
+  <section aria-labelledby="results-title">
+    <h2 id="results-title" class="sr-only">Results</h2>
+    <div class="results-bar">
+      <p role="status"><strong>{{ result_count }}</strong> listing{{ result_count|pluralize }}{% if filters.region %} in {{ filters.region }}{% endif %}</p>
+      {% if budget_steps %}
+        <nav class="chips" aria-label="Budget">
+          {% for step in budget_steps %}
+            <a href="?{% if step.1 %}min_price={{ step.1 }}&amp;{% endif %}{% if step.2 %}max_price={{ step.2 }}&amp;{% endif %}{% if filters.region %}region={{ filters.region|urlencode }}&amp;{% endif %}{% if filters.q %}q={{ filters.q|urlencode }}{% endif %}"
+              {% if filters.max_price == step.2 and filters.min_price|default_if_none:0 == step.1 %}aria-current="true"{% endif %}>{{ step.0 }}</a>
+          {% endfor %}
+        </nav>
+      {% endif %}
+    </div>
+
+    {% if listings %}
+      <div class="cards">
+        {% for listing in listings %}{% include 'listings/partials/card.html' %}{% endfor %}
+      </div>
+      {% if is_paginated %}
+        <nav class="pager" aria-label="Pages">
+          {% if page_obj.has_previous %}<a class="btn btn-ghost btn-sm" href="?{{ querystring }}{% if querystring %}&amp;{% endif %}page={{ page_obj.previous_page_number }}">Previous</a>{% endif %}
+          <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+          {% if page_obj.has_next %}<a class="btn btn-ghost btn-sm" href="?{{ querystring }}{% if querystring %}&amp;{% endif %}page={{ page_obj.next_page_number }}">Next</a>{% endif %}
+        </nav>
+      {% endif %}
+    {% else %}
+      <div class="empty">
+        <h3>Nothing fits these filters yet</h3>
+        <p>Try a wider budget or another area. Or tell the AI dalali what you need and we'll help you look.</p>
+        <a class="btn btn-violet" href="{{ request.path }}">Clear filters</a>
+        <a class="btn btn-ghost" href="{% url 'ai_assistant:chat' %}">Ask the AI dalali</a>
+      </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

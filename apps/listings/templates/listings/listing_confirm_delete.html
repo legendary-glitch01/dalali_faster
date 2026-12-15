@@ -1,8 +1,23 @@
 {% extends 'main_app/base.html' %}
 
+{% block title %}Delete listing · Dalali Faster{% endblock %}
+
 {% block content %}
-<div class="card">
-    <h1>Delete Listing</h1>
-    <p>This page will confirm listing deletion.</p>
+<section class="band dark page-top">
+  <div class="wrap">
+    <h1>Delete this listing?</h1>
+    <p class="lede">“{{ object.title }}” will be removed for good. Buyers won't be able to find it.</p>
+  </div>
+</section>
+<div class="wrap pull-up" style="max-width:640px;padding-bottom:4rem">
+  <form class="form-card" method="post">
+    {% csrf_token %}
+    <p>If the {% if object.category == 'car' %}car is sold{% else %}deal is done{% endif %}, you can mark it as sold instead and keep your record.</p>
+    <div style="display:flex;gap:0.75rem;flex-wrap:wrap">
+      <button class="btn btn-danger" type="submit">Delete listing</button>
+      <a class="btn btn-ghost" href="{% url 'listings:update' object.pk %}">Mark as sold instead</a>
+      <a class="btn btn-ghost" href="{% url 'listings:detail' object.pk %}">Cancel</a>
+    </div>
+  </form>
 </div>
 {% endblock %}

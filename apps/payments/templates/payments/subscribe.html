@@ -1,112 +1,45 @@
 {% extends 'main_app/base.html' %}
 
+{% block title %}Partner plans · Dalali Faster{% endblock %}
+
 {% block content %}
-<section class="subscription-panel">
-    <div class="subscription-copy">
-        <span class="section-label">Premium checkout</span>
-        <h2>Choose the plan that matches your next growth move</h2>
-        <p>Move from local leads to Pan-African and global demand with premium visibility, better AI guidance, and an elevated buyer experience.</p>
-    </div>
-
-    {% if subscription_message %}
-        <div class="checkout-status">{{ subscription_message }}</div>
-    {% endif %}
-
-    <div class="checkout-shell">
-        <div>
-            <form method="post" class="checkout-form" id="checkout-form">
-                {% csrf_token %}
-                <input type="hidden" name="subscription_tier" id="subscription-tier-input" value="{{ selected_tier }}">
-                <div class="checkout-plan-grid">
-                    {% for plan in plans %}
-                        <button
-                            type="button"
-                            class="checkout-plan-card{% if selected_tier == plan.name %} is-selected{% endif %}"
-                            data-tier="{{ plan.name }}"
-                            data-price="{{ plan.price }}"
-                            data-description="{{ plan.description }}"
-                            data-badge="{{ plan.badge }}"
-                        >
-                            <span class="plan-badge">{{ plan.badge }}</span>
-                            <h3>{{ plan.name }}</h3>
-                            <p>{{ plan.description }}</p>
-                            <span class="plan-price">{{ plan.price }}</span>
-                            <ul class="plan-features">
-                                {% for feature in plan.features %}
-                                    <li>{{ feature }}</li>
-                                {% endfor %}
-                            </ul>
-                        </button>
-                    {% endfor %}
-                </div>
-
-                <div class="form-row">
-                    <label>
-                        Preferred payment method
-                        <select name="payment_provider" id="payment-provider-select">
-                            <option value="Visa" {% if selected_provider == 'Visa' %}selected{% endif %}>Visa</option>
-                            <option value="NALA" {% if selected_provider == 'NALA' %}selected{% endif %}>NALA</option>
-                            <option value="Mobile Money" {% if selected_provider == 'Mobile Money' %}selected{% endif %}>Mobile Money</option>
-                        </select>
-                    </label>
-                    <label>
-                        Plan preview
-                        <input type="text" id="checkout-summary-plan" value="{{ selected_tier }}" readonly>
-                    </label>
-                </div>
-
-                <button class="button button-primary" type="submit">Confirm premium checkout</button>
-            </form>
-        </div>
-
-        <aside class="checkout-summary">
-            <span class="section-label">Checkout preview</span>
-            <h3 id="summary-plan-name">{{ selected_tier }}</h3>
-            <p id="summary-plan-description">{% if selected_plan %}{{ selected_plan.description }}{% else %}Choose a plan to see your premium access details here.{% endif %}</p>
-            <ul class="checkout-summary-list">
-                <li><strong>Payment method:</strong> <span id="summary-provider">{{ selected_provider }}</span></li>
-                <li><strong>Plan price:</strong> <span id="summary-price">{% if selected_plan %}{{ selected_plan.price }}{% else %}TZS 60,000 / month{% endif %}</span></li>
-                <li><strong>Coverage:</strong> Premium visibility and AI-guided deal flow.</li>
-            </ul>
-        </aside>
-    </div>
+<section class="band dark page-top">
+  <div class="wrap">
+    <h1>Plans for dalalis, hotels and dealers</h1>
+    <p class="lede">Go from local leads to buyers across Africa and the world. Change or cancel any month.</p>
+  </div>
 </section>
 
-<script>
-    const planCards = document.querySelectorAll('.checkout-plan-card');
-    const hiddenTierInput = document.getElementById('subscription-tier-input');
-    const providerSelect = document.getElementById('payment-provider-select');
-    const summaryPlanName = document.getElementById('summary-plan-name');
-    const summaryPlanDescription = document.getElementById('summary-plan-description');
-    const summaryProvider = document.getElementById('summary-provider');
-    const summaryPrice = document.getElementById('summary-price');
-    const summaryPlanInput = document.getElementById('checkout-summary-plan');
-
-    function syncSummary(targetCard) {
-        if (!targetCard) return;
-        const tier = targetCard.dataset.tier;
-        hiddenTierInput.value = tier;
-        summaryPlanName.textContent = tier;
-        summaryPlanDescription.textContent = targetCard.dataset.description;
-        summaryPrice.textContent = targetCard.dataset.price;
-        summaryPlanInput.value = tier;
-    }
-
-    planCards.forEach((card) => {
-        card.addEventListener('click', () => {
-            planCards.forEach((item) => item.classList.remove('is-selected'));
-            card.classList.add('is-selected');
-            syncSummary(card);
-        });
-    });
-
-    providerSelect.addEventListener('change', () => {
-        summaryProvider.textContent = providerSelect.value;
-    });
-
-    const activeCard = document.querySelector('.checkout-plan-card.is-selected');
-    if (activeCard) {
-        syncSummary(activeCard);
-    }
-</script>
+<div class="wrap pull-up" style="padding-bottom:4rem">
+  {% if subscription_message %}<p class="form-success" role="status" style="margin-bottom:1.25rem">{{ subscription_message }}</p>{% endif %}
+  <form method="post">
+    {% csrf_token %}
+    <fieldset style="border:0;padding:0;margin:0">
+      <legend class="sr-only">Choose a plan</legend>
+      <div class="plans">
+        {% for plan in plans %}
+          <label class="plan{% if plan.badge == 'Most popular' %} popular{% endif %}">
+            <input type="radio" name="subscription_tier" value="{{ plan.name }}" {% if selected_tier == plan.name %}checked{% endif %}>
+            <span class="plan-badge">{{ plan.badge }}</span>
+            <h3>{{ plan.name }}</h3>
+            <span class="plan-price">{{ plan.price }}</span>
+            <p style="margin:0">{{ plan.description }}</p>
+            <ul>{% for feature in plan.features %}<li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>{{ feature }}</li>{% endfor %}</ul>
+          </label>
+        {% endfor %}
+      </div>
+    </fieldset>
+    <div class="checkout-bar">
+      <div class="field">
+        <label for="pay-provider">Pay with</label>
+        <select id="pay-provider" name="payment_provider">
+          <option value="Mobile Money" {% if selected_provider == 'Mobile Money' %}selected{% endif %}>Mobile money (M-Pesa, Tigo Pesa, Airtel Money)</option>
+          <option value="Visa" {% if selected_provider == 'Visa' %}selected{% endif %}>Visa card</option>
+          <option value="NALA" {% if selected_provider == 'NALA' %}selected{% endif %}>NALA (from abroad)</option>
+        </select>
+      </div>
+      <button class="btn btn-gold" type="submit">Continue to payment</button>
+    </div>
+  </form>
+</div>
 {% endblock %}

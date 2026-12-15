@@ -1,0 +1,23 @@
+{% extends 'main_app/base.html' %}
+
+{% block title %}Sign in · Dalali Faster{% endblock %}
+
+{% block content %}
+<section class="dark page-top">
+  <div class="wrap auth">
+    <div>
+      <h1 style="font-size:var(--step-3)">Karibu tena. Welcome back.</h1>
+      <p class="lede">Sign in to manage your listings and contact sellers.</p>
+      <p>New here? <a class="link" href="{% url 'main_app:persona_auth' 'client' %}">Create an account</a></p>
+    </div>
+    <form class="form-card" method="post">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ next }}">
+      {% if form.non_field_errors %}<div class="form-error-summary" role="alert">Your username or password is wrong. Check them and try again.</div>{% endif %}
+      <div class="field"><label for="id_username">Username</label>{{ form.username }}</div>
+      <div class="field"><label for="id_password">Password</label>{{ form.password }}</div>
+      <button class="btn btn-violet" type="submit" style="width:100%">Sign in</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

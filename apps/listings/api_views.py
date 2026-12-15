@@ -13,9 +13,10 @@ class ListingListAPIView(View):
                 'title': listing.title,
                 'description': listing.description or 'A trusted property on Dalali Faster.',
                 'price': f'TZS {listing.price:,.0f}',
-                'rating': 4.7 + (listing.price % 10) / 100,
+                'rating': round(4.7 + float(listing.price % 10) / 100, 2),
                 'region': listing.region or 'Dar es Salaam',
                 'type': listing.status.replace('_', ' ').title(),
+                'category': listing.category,
             })
 
         return JsonResponse({

@@ -1,33 +1,26 @@
 {% extends 'main_app/base.html' %}
 
+{% block title %}AI dalali · Dalali Faster{% endblock %}
+{% block body_class %}{% endblock %}
+
 {% block content %}
-<section class="prototype-feedback chat-page-hero">
-    <div class="prototype-copy">
-        <span class="section-label">AI Concierge</span>
-        <h2>Same live AI widget, now for the chat page too</h2>
-        <p>Use the floating AI widget in the corner for instant Tanzanian property advice, premium subscription help, and dalali guidance.</p>
+<section class="dark page-top" style="padding-bottom:5rem">
+  <div class="wrap hero-inner" style="padding-bottom:0">
+    <div>
+      <h1 style="font-size:var(--step-4)">Ask the AI dalali anything.</h1>
+      <p class="lede">Prices in an area, what papers a plot needs, which hotel fits your budget, what a fair price is for a used Prado. Ask in English or Kiswahili, any time.</p>
+      <ul class="auth-points">
+        <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>“Bei ya kiwanja Kigamboni ni kiasi gani?”</li>
+        <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>“Hotel in Stone Town under TSh 150,000 a night”</li>
+        <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>“What should I check before buying a used car?”</li>
+      </ul>
+      <p style="margin-top:2rem">The chat is open in the corner of your screen.</p>
     </div>
-
-    <div class="chat-preview-grid">
-        <article class="chat-preview-card">
-            <img src="https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=1200&q=80" alt="Dar es Salaam skyline">
-            <strong>Coastal property insights</strong>
-            <p>Ask the AI about Zanzibar villas, beachfront homes, and seaside investment listings.</p>
-        </article>
-        <article class="chat-preview-card">
-            <img src="https://images.unsplash.com/photo-1528909514045-2fa4ac7a08ba?auto=format&fit=crop&w=1200&q=80" alt="Serengeti safari lodge">
-            <strong>Safari lodge consulting</strong>
-            <p>Get smart advice on safari lodge pricing, guest bookings, and premium hospitality support.</p>
-        </article>
+    <div class="gem-stage" style="width:min(100%,420px)">
+      <div class="gem-rings" aria-hidden="true"><span></span><span></span><span></span></div>
+      {% include 'main_app/partials/gem.html' with gid='chat-gem' hue='ocean' %}
     </div>
+  </div>
 </section>
-
-<script>
-    document.addEventListener('DOMContentLoaded', function () {
-        const toggle = document.getElementById('chat-toggle');
-        if (toggle && !document.getElementById('chat-panel').classList.contains('open')) {
-            toggle.click();
-        }
-    });
-</script>
+<script>document.body.dataset.openChat = 'true';</script>
 {% endblock %}

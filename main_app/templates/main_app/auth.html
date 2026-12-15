@@ -1,0 +1,54 @@
+{% extends 'main_app/base.html' %}
+
+{% block title %}{{ config.title }} · Sign in · Dalali Faster{% endblock %}
+
+{% block content %}
+<section class="dark page-top">
+  <div class="wrap auth">
+    <div>
+      <nav class="auth-switch" aria-label="Account type" style="margin:0 0 2rem">
+        {% for p in personas %}<a href="{% url 'main_app:persona_auth' p.slug %}" {% if p.slug == persona %}aria-current="page"{% endif %}>{{ p.nav }}</a>{% endfor %}
+      </nav>
+      <h1 style="font-size:var(--step-3)">{{ config.headline }}</h1>
+      <p class="lede">{{ config.subtext }}</p>
+      <ul class="auth-points">
+        {% for item in config.highlights %}<li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>{{ item }}</li>{% endfor %}
+      </ul>
+    </div>
+
+    <div class="form-card">
+      <div class="tabs" role="tablist" aria-label="Sign in or create an account">
+        <button type="button" role="tab" id="tab-login" aria-controls="panel-login" aria-selected="{% if active_tab == 'login' %}true{% else %}false{% endif %}" {% if active_tab != 'login' %}tabindex="-1"{% endif %}>Sign in</button>
+        <button type="button" role="tab" id="tab-register" aria-controls="panel-register" aria-selected="{% if active_tab == 'register' %}true{% else %}false{% endif %}" {% if active_tab != 'register' %}tabindex="-1"{% endif %}>Create account</button>
+      </div>
+
+      <form id="panel-login" role="tabpanel" aria-labelledby="tab-login" method="post" {% if active_tab != 'login' %}hidden{% endif %}>
+        {% csrf_token %}
+        <input type="hidden" name="form_type" value="login">
+        {% if login_form.non_field_errors %}<div class="form-error-summary" role="alert">{% for e in login_form.non_field_errors %}{{ e }}{% endfor %}</div>{% endif %}
+        {% for field in login_form %}
+          <div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}</div>
+        {% endfor %}
+        <button class="btn btn-violet" type="submit" style="width:100%">Sign in</button>
+      </form>
+
+      <form id="panel-register" role="tabpanel" aria-labelledby="tab-register" method="post" {% if active_tab != 'register' %}hidden{% endif %} novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="form_type" value="register">
+        {% if register_form.non_field_errors %}<div class="form-error-summary" role="alert">{% for e in register_form.non_field_errors %}{{ e }}{% endfor %}</div>{% endif %}
+        {% for field in register_form %}
+          {% if field.name == 'full_name' or field.name == 'username' or field.name == 'email' or field.name == 'phone' or field.name == extra_field.name or field.name == 'password' or field.name == 'confirm_password' %}
+          <div class="field">
+            <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span class="req" aria-hidden="true">*</span>{% endif %}</label>
+            {{ field }}
+            {% if field.help_text %}<p class="help">{{ field.help_text }}</p>{% endif %}
+            {{ field.errors }}
+          </div>
+          {% endif %}
+        {% endfor %}
+        <button class="btn btn-gold" type="submit" style="width:100%">Create my account</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

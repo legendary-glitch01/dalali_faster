@@ -1,8 +1,16 @@
 {% extends 'main_app/base.html' %}
 
+{% block title %}Saved listings · Dalali Faster{% endblock %}
+
 {% block content %}
-<div class="card">
-    <h1>My Favorites</h1>
-    <p>Your favorite listings will appear here.</p>
+<section class="band dark page-top">
+  <div class="wrap"><h1>Saved listings</h1><p class="lede">Keep the plots, stays and cars you want to come back to.</p></div>
+</section>
+<div class="wrap pull-up" style="padding-bottom:4rem">
+  <div class="empty">
+    <h2 style="font-size:var(--step-2)">Saving listings is coming soon</h2>
+    <p>For now, message the seller straight from the listing page, or keep browsing.</p>
+    <a class="btn btn-violet" href="{% url 'listings:home' %}">Browse listings</a>
+  </div>
 </div>
 {% endblock %}

@@ -1,36 +1,50 @@
 {% extends 'main_app/base.html' %}
+
+{% block title %}My dashboard · Dalali Faster{% endblock %}
+
 {% block content %}
-<div class="page-shell">
-  <div class="hero-panel">
-    <div class="hero-heritage">
-      <div class="hero-copy">
-        <span class="auth-pill">{{ config.title }}</span>
-        <h1>Welcome back, {{ request.user.first_name|default:request.user.username }}.</h1>
-        <p>Your {{ persona }} workspace is ready. Track listings, manage conversations, and keep your next move moving.</p>
-      </div>
-    </div>
-    <div class="auth-card">
-      <div class="auth-brand">
-        <span class="auth-brand-mark">DF</span>
-        <div>
-          <strong>Dalali Faster</strong>
-          <p>{{ config.title }}</p>
-        </div>
-      </div>
-      <ul>
-        {% if persona == 'dalali' %}
-          <li>Agency: {{ user_role.agency_name|default:'Pending setup' }}</li>
-          <li>Phone: {{ user_role.phone|default:'Add a contact number' }}</li>
-        {% elif persona == 'client' %}
-          <li>Interested in: {{ user_role.property_type|default:'Your preferred property type' }}</li>
-          <li>Region: {{ user_role.region|default:'Add your preferred area' }}</li>
-        {% else %}
-          <li>Company: {{ user_role.company_name|default:'Pending setup' }}</li>
-          <li>Region: {{ user_role.region|default:'Add your operating region' }}</li>
-        {% endif %}
-      </ul>
-      <a class="button button-primary" href="{% url 'listings:home' %}">Open marketplace</a>
-    </div>
+<section class="band dark page-top">
+  <div class="wrap">
+    <p class="hero-karibu"><span>Karibu</span> {{ config.title }}</p>
+    <h1>Habari, {{ request.user.first_name|default:request.user.username }}.</h1>
+    <p class="lede">{% if persona == 'client' %}Here's where you pick up your search.{% else %}Here's how your listings are doing.{% endif %}</p>
+  </div>
+</section>
+
+<div class="wrap pull-up">
+  <div class="dash">
+    {% if persona == 'client' %}
+      <a class="tile" href="{% url 'listings:category' 'land' %}"><div class="cat-orb"><svg class="icon" aria-hidden="true"><use href="#i-land"/></svg></div><h2>Find a plot</h2><p>Browse plots and land by budget.</p></a>
+      <a class="tile" href="{% url 'listings:category' 'stay' %}"><div class="cat-orb" style="background:linear-gradient(145deg,#7fdcfb,#1689b8)"><svg class="icon" aria-hidden="true"><use href="#i-bed"/></svg></div><h2>Book a stay</h2><p>Guesthouses to five-star hotels.</p></a>
+      <a class="tile" href="{% url 'listings:category' 'car' %}"><div class="cat-orb" style="background:linear-gradient(145deg,#ffe08f,#e9a40f);color:#120f2e"><svg class="icon" aria-hidden="true"><use href="#i-car"/></svg></div><h2>Buy a car</h2><p>Dealers and private sellers.</p></a>
+    {% else %}
+      <div class="tile"><h2>Your listings</h2><span class="big">{{ listing_count }}</span><p>{{ live_count }} available to buyers now</p></div>
+      <a class="tile" href="{% url 'listings:create' %}{% if persona == 'enterprise' %}?category=stay{% endif %}"><div class="cat-orb"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></div><h2>Add a listing</h2><p>{% if persona == 'enterprise' %}Rooms, suites or cars.{% else %}A plot, a house or a rental.{% endif %}</p></a>
+      <a class="tile" href="{% url 'payments:subscribe' %}"><div class="cat-orb" style="background:linear-gradient(145deg,#ffe08f,#e9a40f);color:#120f2e"><svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg></div><h2>Get seen first</h2><p>Premium plans put your listings on top.</p></a>
+    {% endif %}
+
+    <section class="tile tile-wide" aria-labelledby="recent-title">
+      {% if persona == 'client' %}
+        <h2 id="recent-title">New on Dalali Faster</h2>
+        {% if latest %}<div class="cards">{% for listing in latest %}{% include 'listings/partials/card.html' %}{% endfor %}</div>{% else %}<p>Nothing listed yet. Check back soon.</p>{% endif %}
+      {% else %}
+        <div class="section-head" style="margin:0"><h2 id="recent-title">Recently added</h2><a class="link" href="{% url 'listings:mine' %}">Manage all</a></div>
+        {% if recent %}<div class="cards">{% for listing in recent %}{% include 'listings/partials/card.html' %}{% endfor %}</div>
+        {% else %}<p>You haven't listed anything yet. Your first listing takes about two minutes.</p>{% endif %}
+      {% endif %}
+    </section>
+
+    <section class="tile" aria-labelledby="profile-title">
+      <h2 id="profile-title">Your profile</h2>
+      <dl class="profile-list">
+        <div><dt>Name</dt><dd>{{ request.user.get_full_name|default:request.user.username }}</dd></div>
+        <div><dt>Phone</dt><dd>{{ user_role.phone|default:'Not added' }}</dd></div>
+        {% if persona == 'dalali' %}<div><dt>Agency</dt><dd>{{ user_role.agency_name|default:'Not added' }}</dd></div>
+        {% elif persona == 'enterprise' %}<div><dt>Business</dt><dd>{{ user_role.company_name|default:'Not added' }}</dd></div>
+        {% else %}<div><dt>Looking for</dt><dd>{{ user_role.property_type|default:'Not added' }}</dd></div>{% endif %}
+      </dl>
+      <a class="link" href="{% url 'payments:wallet' %}">Wallet and plan</a>
+    </section>
   </div>
 </div>
 {% endblock %}

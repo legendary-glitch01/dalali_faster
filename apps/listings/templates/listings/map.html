@@ -1,8 +1,16 @@
 {% extends 'main_app/base.html' %}
 
+{% block title %}Browse by area · Dalali Faster{% endblock %}
+
 {% block content %}
-<div class="card">
-    <h1>Map View</h1>
-    <p>Interactive map integration will help users discover properties by location.</p>
+<section class="band dark page-top">
+  <div class="wrap"><h1>Browse by area</h1><p class="lede">A full map view is on the way. Until then, pick an area to see what's there.</p></div>
+</section>
+<div class="wrap pull-up" style="padding-bottom:4rem">
+  <div class="form-card">
+    <nav class="chips" aria-label="Areas">
+      {% for region in df_regions %}<a href="{% url 'listings:search' %}?region={{ region|urlencode }}">{{ region }}</a>{% endfor %}
+    </nav>
+  </div>
 </div>
 {% endblock %}

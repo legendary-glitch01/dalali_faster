@@ -1,11 +1,68 @@
 {% extends 'main_app/base.html' %}
 
+{% block title %}{{ listing.title }} · Dalali Faster{% endblock %}
+{% block description %}{{ listing.description|truncatechars:150 }}{% endblock %}
+
 {% block content %}
-<div class="card">
-    <h1>Listing Details</h1>
-    <p>This page will show detailed information about a listing.</p>
-    <p><strong>Title:</strong> Sample Property</p>
-    <p><strong>Price:</strong> TZS 0</p>
-    <p><strong>Description:</strong> Add property details here.</p>
+<section class="band dark page-top">
+  <div class="wrap">
+    <ol class="crumbs">
+      <li><a href="{% url 'main_app:index' %}">Home</a></li>
+      <li><a href="{% url 'listings:category' listing.category %}">{{ category.label }}</a></li>
+      <li aria-current="page">{{ listing.title|truncatechars:40 }}</li>
+    </ol>
+    <h1>{{ listing.title }}</h1>
+    <p class="lede"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg> {{ listing.region|default:'Tanzania' }}</p>
+  </div>
+</section>
+
+<div class="wrap detail pull-up">
+  <div>
+    <div class="detail-media">
+      {% if listing.image_url %}
+        <img src="{{ listing.image_url }}" alt="Photo of {{ listing.title }}" width="1200" height="750">
+      {% else %}
+        <div class="art" data-cat="{{ listing.category }}">
+          <svg class="icon" aria-hidden="true"><use href="#{% if listing.category == 'stay' %}i-bed{% elif listing.category == 'car' %}i-car{% else %}i-land{% endif %}"/></svg>
+        </div>
+      {% endif %}
+    </div>
+    <div class="detail-body">
+      <dl class="facts">
+        <div><dt>Category</dt><dd>{{ category.label }}</dd></div>
+        <div><dt>Status</dt><dd>{{ listing.get_status_display }}</dd></div>
+        <div><dt>Listed</dt><dd>{{ listing.created_at|date:'j M Y' }}</dd></div>
+      </dl>
+      <h2 style="font-size:var(--step-2)">About this {% if listing.category == 'stay' %}stay{% elif listing.category == 'car' %}car{% else %}plot{% endif %}</h2>
+      {% if listing.description %}{{ listing.description|linebreaks }}{% else %}<p>The seller hasn't added details yet. Ask them directly.</p>{% endif %}
+    </div>
+  </div>
+
+  <aside class="form-card contact-card" aria-labelledby="contact-title">
+    <div class="card-price">TSh {{ listing.price|floatformat:"0g" }}{% if listing.price_suffix %}<small>{{ listing.price_suffix }}</small>{% endif %}</div>
+    <p>Listed by {{ listing.owner.get_full_name|default:listing.owner.username }}</p>
+    <h2 id="contact-title" class="sr-only">Contact the seller</h2>
+    {% if listing.whatsapp_number %}
+      <a class="btn btn-gold" href="https://wa.me/{{ listing.whatsapp_number }}?text={{ 'Hello, I saw this on Dalali Faster: '|add:listing.title|urlencode }}" target="_blank" rel="noopener">
+        <svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg> Message on WhatsApp</a>
+      <a class="btn btn-ghost" href="tel:{{ listing.contact_phone }}"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg> Call {{ listing.contact_phone }}</a>
+    {% else %}
+      <a class="btn btn-gold" href="{% url 'ai_assistant:chat' %}"><svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg> Ask the AI dalali about it</a>
+    {% endif %}
+    <p style="margin:1rem 0 0;font-size:0.9rem">See it in person before you pay anything.</p>
+    {% if is_owner %}
+      <div class="owner-tools">
+        <a class="btn btn-ghost btn-sm" href="{% url 'listings:update' listing.pk %}">Edit</a>
+        <a class="btn btn-danger btn-sm" href="{% url 'listings:delete' listing.pk %}">Delete</a>
+      </div>
+    {% endif %}
+  </aside>
 </div>
+
+{% if similar %}
+<section class="wrap" aria-labelledby="similar-title" style="padding-bottom:4rem">
+  <div class="section-head"><h2 id="similar-title">More {{ category.label|lower }}</h2><a class="link" href="{% url 'listings:category' listing.category %}">See all</a></div>
+  <div class="cards">{% for listing in similar %}{% include 'listings/partials/card.html' %}{% endfor %}</div>
+</section>
+{% endif %}
 {% endblock %}

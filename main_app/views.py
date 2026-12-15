@@ -6,24 +6,25 @@ from django.shortcuts import redirect, render
 from django.http import Http404
 from django.core.exceptions import ObjectDoesNotExist
 
+from apps.listings.filters import BUDGET_STEPS, CATEGORY_META, public_listings
 from .models import Feedback, UserRole
 
 
 class PersonaLoginForm(forms.Form):
-    username = forms.CharField(label='Username', max_length=150, widget=forms.TextInput(attrs={'placeholder': 'Enter your username'}))
-    password = forms.CharField(label='Password', widget=forms.PasswordInput(attrs={'placeholder': 'Enter your password'}))
+    username = forms.CharField(label='Username', max_length=150, widget=forms.TextInput(attrs={'autocomplete': 'username'}))
+    password = forms.CharField(label='Password', widget=forms.PasswordInput(attrs={'autocomplete': 'current-password'}))
 
 
 class PersonaRegisterForm(forms.Form):
-    full_name = forms.CharField(label='Full name', max_length=150, widget=forms.TextInput(attrs={'placeholder': 'Your full name'}))
-    username = forms.CharField(label='Username', max_length=150, widget=forms.TextInput(attrs={'placeholder': 'Choose a unique username'}))
-    email = forms.EmailField(label='Email', widget=forms.EmailInput(attrs={'placeholder': 'you@example.com'}))
-    phone = forms.CharField(label='Phone number', required=False, max_length=20, widget=forms.TextInput(attrs={'placeholder': '+255 7XX XXX XXX'}))
-    agency_name = forms.CharField(label='Agency name', required=False, max_length=150, widget=forms.TextInput(attrs={'placeholder': 'Agency / brokerage name'}))
-    company_name = forms.CharField(label='Company name', required=False, max_length=150, widget=forms.TextInput(attrs={'placeholder': 'Company / organization name'}))
-    property_type = forms.CharField(label='Property type', required=False, max_length=120, widget=forms.TextInput(attrs={'placeholder': 'Homes, villas, rentals, hospitality...'}))
-    password = forms.CharField(label='Password', min_length=8, widget=forms.PasswordInput(attrs={'placeholder': 'At least 8 characters'}))
-    confirm_password = forms.CharField(label='Confirm password', min_length=8, widget=forms.PasswordInput(attrs={'placeholder': 'Repeat password'}))
+    full_name = forms.CharField(label='Full name', max_length=150, widget=forms.TextInput(attrs={'autocomplete': 'name'}))
+    username = forms.CharField(label='Username', max_length=150, widget=forms.TextInput(attrs={'autocomplete': 'username'}))
+    email = forms.EmailField(label='Email', widget=forms.EmailInput(attrs={'autocomplete': 'email'}))
+    phone = forms.CharField(label='Phone or WhatsApp', required=False, max_length=20, widget=forms.TextInput(attrs={'placeholder': '+255 7XX XXX XXX', 'type': 'tel', 'autocomplete': 'tel'}))
+    agency_name = forms.CharField(label='Agency name', required=False, max_length=150, widget=forms.TextInput(attrs={'autocomplete': 'organization'}))
+    company_name = forms.CharField(label='Business name', required=False, max_length=150, widget=forms.TextInput(attrs={'autocomplete': 'organization', 'placeholder': 'Hotel, lodge or dealership'}))
+    property_type = forms.CharField(label='What are you looking for?', required=False, max_length=120, widget=forms.TextInput(attrs={'placeholder': 'A plot in Dar, a hotel in Zanzibar, a used car…'}))
+    password = forms.CharField(label='Password', min_length=8, help_text='At least 8 characters.', widget=forms.PasswordInput(attrs={'autocomplete': 'new-password'}))
+    confirm_password = forms.CharField(label='Repeat password', min_length=8, widget=forms.PasswordInput(attrs={'autocomplete': 'new-password'}))
 
     def clean_username(self):
         username = self.cleaned_data['username']
@@ -69,32 +70,32 @@ class PersonaRegisterForm(forms.Form):
 PERSONA_CONFIG = {
     'dalali': {
         'slug': 'dalali',
-        'title': 'Dalali portal',
-        'headline': 'Join the trusted network of Tanzanian real estate leaders.',
-        'subtext': 'List properties, manage leads, and coordinate premium deals with AI support.',
-        'accent': 'Dalali',
-        'image': 'https://images.unsplash.com/photo-1512918728675-ed5a9ecdebfd?auto=format&fit=crop&w=1400&q=80',
-        'highlights': ['Instant listing workflows', 'AI-assisted negotiation support', 'Secure client communication'],
+        'title': 'Dalalis and agents',
+        'nav': 'Dalali',
+        'headline': 'Bring your plots and houses to buyers far beyond your street.',
+        'subtext': 'List in minutes, get enquiries from locals and visitors, and earn on every deal you close.',
+        'highlights': ['List plots, houses and rentals', 'Get WhatsApp and call enquiries', 'Earn on every deal you close'],
+        'extra_field': 'agency_name',
         'template': 'main_app/auth_dalali.html',
     },
     'client': {
         'slug': 'client',
-        'title': 'Client gateway',
-        'headline': 'Need a dalali, a home, or help with a property journey?',
-        'subtext': 'Create an account to ask for guidance, book visits, and work with trusted professionals.',
-        'accent': 'Client',
-        'image': 'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=1400&q=80',
-        'highlights': ['Request property visits', 'Save preferred listings', 'Coordinate with trusted professionals'],
+        'title': 'Buyers and visitors',
+        'nav': 'Buyer or visitor',
+        'headline': 'Find plots, stays and cars at the price you can afford.',
+        'subtext': 'Sign in to contact sellers, keep track of what you like and get help from the AI dalali.',
+        'highlights': ['Contact dalalis and sellers directly', 'Visit before you pay', 'Help in Kiswahili and English'],
+        'extra_field': 'property_type',
         'template': 'main_app/auth_client.html',
     },
     'enterprise': {
         'slug': 'enterprise',
-        'title': 'Enterprise & hospitality access',
-        'headline': 'Bring estates, hotels, accommodations and corporations into the ecosystem.',
-        'subtext': 'Onboard your team for listings, multi-property coordination, and premium visibility.',
-        'accent': 'Enterprise',
-        'image': 'https://images.unsplash.com/photo-1494526585095-c41746248156?auto=format&fit=crop&w=1400&q=80',
-        'highlights': ['Multi-property management', 'Corporate onboarding flows', 'Trusted partner access'],
+        'title': 'Hotels, lodges and car dealers',
+        'nav': 'Business',
+        'headline': 'Put your rooms and cars in front of every visitor to East Africa.',
+        'subtext': 'From a guesthouse to a five-star resort, from one car to a full showroom.',
+        'highlights': ['List many rooms or cars under one account', 'Reach local and international guests', 'Premium placement on the homepage'],
+        'extra_field': 'company_name',
         'template': 'main_app/auth_enterprise.html',
     },
 }
@@ -121,9 +122,17 @@ def index(request):
             )
             feedback_success = True
 
+    listings = public_listings()
+    categories = []
+    for slug, meta in CATEGORY_META.items():
+        categories.append({**meta, 'count': listings.filter(category=slug).count(), 'steps': BUDGET_STEPS[slug]})
+
     return render(request, 'main_app/index.html', {
         'feedback_success': feedback_success,
         'feedback_error': feedback_error,
+        'categories': categories,
+        'latest': listings.order_by('-created_at')[:6],
+        'ladders': BUDGET_STEPS,
     })
 
 
@@ -145,10 +154,15 @@ def dashboard(request, persona):
     if not user_role or user_role.role != persona:
         return redirect('main_app:persona_auth', persona=persona)
 
+    my_listings = request.user.listings.order_by('-created_at')
     return render(request, 'main_app/dashboard.html', {
         'config': config,
         'persona': persona,
         'user_role': user_role,
+        'listing_count': my_listings.count(),
+        'live_count': my_listings.filter(status='available').count(),
+        'recent': my_listings[:3],
+        'latest': public_listings().order_by('-created_at')[:3],
     })
 
 
@@ -182,6 +196,9 @@ def persona_auth(request, persona):
 
     return render(request, config['template'], {
         'config': config,
+        'personas': PERSONA_CONFIG.values(),
+        'active_tab': 'register' if register_form.is_bound else 'login',
+        'extra_field': register_form[config['extra_field']],
         'login_form': login_form,
         'register_form': register_form,
         'persona': persona,

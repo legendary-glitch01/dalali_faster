@@ -1,13 +1,10 @@
- from .models import Region
+from .filters import BUDGET_STEPS, CATEGORY_META, REGIONS
 
 
 def listing_categories(request):
-    """Add listing categories and regions to all templates"""
+    """Categories, budget ladders and regions for every template (nav, search bars, forms)."""
     return {
-        'all_regions': Region.objects.all().order_by('name'),
-        'listing_types': [
-            ('accommodation', 'Makazi'),
-            ('land', 'Viwanja'),
-            ('vehicle', 'Magari'),
-        ],
+        'df_categories': list(CATEGORY_META.values()),
+        'df_budget_steps': BUDGET_STEPS,
+        'df_regions': REGIONS,
     }

@@ -8,6 +8,7 @@ urlpatterns = [
     path('search/', views.UdalaliSearchView.as_view(), name='search'),
     path('map/', views.MapView.as_view(), name='map'),
     path('category/<str:category>/', views.CategoryBrowseView.as_view(), name='category'),
+    path('mine/', views.MyListingsView.as_view(), name='mine'),
     path('create/', views.ListingCreateView.as_view(), name='create'),
     path('<uuid:pk>/', views.ListingDetailView.as_view(), name='detail'),
     path('<uuid:pk>/edit/', views.ListingUpdateView.as_view(), name='update'),

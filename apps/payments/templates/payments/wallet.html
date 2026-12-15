@@ -1,30 +1,16 @@
 {% extends 'main_app/base.html' %}
 
-{% block content %}
-<section class="subscription-panel">
-    <div class="subscription-copy">
-        <span class="section-label">Wallet dashboard</span>
-        <h2>Your premium access stays clear and easy to manage</h2>
-        <p>Track your balance, subscription tier and active payments in one simple command centre.</p>
-    </div>
+{% block title %}Wallet · Dalali Faster{% endblock %}
 
-    <div class="wallet-grid">
-        <article class="wallet-card">
-            <h3>Current plan</h3>
-            <p>{{ current_tier }}</p>
-        </article>
-        <article class="wallet-card">
-            <h3>Available balance</h3>
-            <p>TZS {{ balance }}</p>
-        </article>
-        <article class="wallet-card">
-            <h3>Pending payments</h3>
-            <p>{{ pending_payments|length }} pending items</p>
-        </article>
-        <article class="wallet-card">
-            <h3>Next action</h3>
-            <p>Keep your wallet topped up to unlock premium listings, concierge support and faster deal completion.</p>
-        </article>
-    </div>
+{% block content %}
+<section class="band dark page-top">
+  <div class="wrap"><h1>Wallet</h1><p class="lede">Your plan, balance and payments in one place.</p></div>
 </section>
+<div class="wrap pull-up" style="padding-bottom:4rem">
+  <div class="dash">
+    <div class="tile"><h2>Current plan</h2><span class="big" style="font-size:1.6rem">{{ current_tier }}</span><a class="link" href="{% url 'payments:subscribe' %}">Change plan</a></div>
+    <div class="tile"><h2>Balance</h2><span class="big">TSh {{ balance|floatformat:"0g" }}</span><p>Top-ups are coming soon.</p></div>
+    <div class="tile"><h2>Pending payments</h2><span class="big">{{ pending_payments|length }}</span><p>{% if pending_payments %}Waiting for confirmation.{% else %}Nothing waiting.{% endif %}</p></div>
+  </div>
+</div>
 {% endblock %}

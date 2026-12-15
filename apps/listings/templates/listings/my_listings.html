@@ -1,0 +1,45 @@
+{% extends 'main_app/base.html' %}
+
+{% block title %}My listings · Dalali Faster{% endblock %}
+
+{% block content %}
+<section class="band dark page-top">
+  <div class="wrap section-head" style="margin:0">
+    <div>
+      <h1>My listings</h1>
+      <p class="lede">Everything you have put on Dalali Faster.</p>
+    </div>
+    <a class="btn btn-gold" href="{% url 'listings:create' %}"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg> Add a listing</a>
+  </div>
+</section>
+<div class="wrap pull-up" style="padding-bottom:4rem">
+  {% if listings %}
+    <div class="table-wrap">
+      <table class="data">
+        <caption class="sr-only">Your listings</caption>
+        <thead><tr><th scope="col">Listing</th><th scope="col">Category</th><th scope="col">Price</th><th scope="col">Status</th><th scope="col">Added</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+        <tbody>
+          {% for listing in listings %}
+            <tr>
+              <td><a class="link" href="{% url 'listings:detail' listing.pk %}">{{ listing.title }}</a><br><small>{{ listing.region }}</small></td>
+              <td>{{ listing.get_category_display }}</td>
+              <td class="num">TSh {{ listing.price|floatformat:"0g" }}{{ listing.price_suffix }}</td>
+              <td><span class="status {{ listing.status }}">{{ listing.get_status_display }}</span></td>
+              <td class="num">{{ listing.created_at|date:'j M Y' }}</td>
+              <td><div class="row-actions"><a class="link" href="{% url 'listings:update' listing.pk %}">Edit<span class="sr-only"> {{ listing.title }}</span></a><a class="link" style="color:var(--danger)" href="{% url 'listings:delete' listing.pk %}">Delete<span class="sr-only"> {{ listing.title }}</span></a></div></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty">
+      <h2 style="font-size:var(--step-2)">You haven't listed anything yet</h2>
+      <p>Add a plot, a room or a car. It takes about two minutes.</p>
+      <a class="btn btn-violet" href="{% url 'listings:create' %}?category=land">List a plot</a>
+      <a class="btn btn-violet" href="{% url 'listings:create' %}?category=stay">List a stay</a>
+      <a class="btn btn-violet" href="{% url 'listings:create' %}?category=car">List a car</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

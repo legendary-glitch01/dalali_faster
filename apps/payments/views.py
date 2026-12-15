@@ -8,21 +8,21 @@ import json
 PLAN_OPTIONS = [
     {
         'name': 'Local Tanzania',
-        'price': 'TZS 60,000 / month',
+        'price': 'TSh 60,000 / month',
         'description': 'Perfect for local visibility, trusted listings, and everyday deal flow.',
         'badge': 'Best for local reach',
         'features': ['Verified local listings', '24/7 AI concierge', 'Priority local leads'],
     },
     {
         'name': 'Pan-Africa',
-        'price': 'TZS 180,000 / month',
+        'price': 'TSh 180,000 / month',
         'description': 'Expand across borders with cross-country matching and multilingual support.',
         'badge': 'Most popular',
         'features': ['Pan-African referrals', 'Regional translator support', 'Faster deal coordination'],
     },
     {
         'name': 'Global Dalali',
-        'price': 'TZS 360,000 / month',
+        'price': 'TSh 360,000 / month',
         'description': 'Unlock premium reach for international buyers, investors, and enterprise teams.',
         'badge': 'Premium growth',
         'features': ['Global buyer access', 'Priority concierge', 'Enterprise-ready payments'],

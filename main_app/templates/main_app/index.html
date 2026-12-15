@@ -1,386 +1,237 @@
 {% extends 'main_app/base.html' %}
+
 {% block content %}
-<section class="hero-panel hero-heritage" id="find-dalali">
-    <div class="hero-copy">
-        <span class="hero-badge">Tanzania dalali intelligence</span>
-        <h1>Find land, homes, cars, hotels and trusted local dalalis across Tanzania — and beyond</h1>
-        <p>Dalali Faster blends Tanzanian heritage, regional reach and AI-powered matchmaking so every visitor feels welcome, inspired, and confident.</p>
+<section class="hero dark page-top" aria-labelledby="hero-title">
+  <div class="wrap hero-inner">
+    <div>
+      <p class="hero-karibu"><span>Karibu</span> Tanzania and East Africa</p>
+      <h1 id="hero-title">Plots, stays and cars that fit your budget.</h1>
+      <p class="lede">Dalali Faster is your digital dalali. Tell us what you need and what you can spend. We connect you with trusted dalalis, hotels and sellers, from Dar to Kigali.</p>
 
-        <form class="hero-search" action="{% url 'listings:search' %}" method="get">
-            <input type="search" name="q" placeholder="Search by city, region, property type, car or dalali" aria-label="Search for listings and services">
-            <button type="submit">Search listings</button>
-        </form>
-
-        <div class="hero-pill-list">
-            <span>Dar es Salaam</span>
-            <span>Arusha</span>
-            <span>Zanzibar</span>
-            <span>Mbeya</span>
-            <span>Dodoma</span>
-        </div>
-
-        <div class="hero-actions">
-            <a class="button button-primary" href="{% url 'listings:home' %}">Browse Listings</a>
-            <a class="button button-secondary" href="{% url 'ai_assistant:chat' %}">Ask AI</a>
-            <a class="button button-secondary" href="{% url 'payments:subscribe' %}">Subscribe</a>
-        </div>
-    </div>
-
-    <div class="hero-visual" aria-hidden="true">
-        <div class="hero-scene" id="hero-scene">
-            <div class="hero-background" id="hero-background"></div>
-        </div>
-
-        <div class="heritage-mirror">
-            <div class="mirage-card" id="hero-card-copy">
-                <strong id="hero-card-title">Heritage spotlight</strong>
-                <p id="hero-card-text">From Serengeti plains to Usambara hills, our dalalis connect travellers with vibrant culture, coastlines and trusted local markets.</p>
+      <form class="finder" action="{% url 'listings:search' %}" method="get" data-finder>
+        <fieldset class="finder-tabs">
+          <legend>What are you looking for?</legend>
+          {% for cat in categories %}
+            <div class="finder-tab">
+              <input type="radio" name="category" id="find-{{ cat.slug }}" value="{{ cat.slug }}" {% if forloop.first %}checked{% endif %}>
+              <label for="find-{{ cat.slug }}">
+                <svg class="icon" aria-hidden="true"><use href="#{% if cat.slug == 'stay' %}i-bed{% elif cat.slug == 'car' %}i-car{% else %}i-land{% endif %}"/></svg>
+                <span>{{ cat.short }}</span>
+              </label>
             </div>
-
-            <div class="media-grid" id="hero-category-grid"></div>
-            <div class="mirror-flow" id="hero-tags"></div>
+          {% endfor %}
+        </fieldset>
+        <div class="finder-row">
+          <div class="finder-field">
+            <label for="find-budget">My budget</label>
+            <select id="find-budget" name="budget" data-budget>
+              <option value="">Any price</option>
+              {% for step in categories.0.steps %}
+                <option value="{{ step.1 }}-{{ step.2|default_if_none:'' }}">{{ step.0 }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="finder-field">
+            <label for="find-region">Area</label>
+            <select id="find-region" name="region">
+              <option value="">Anywhere</option>
+              {% for region in df_regions %}<option>{{ region }}</option>{% endfor %}
+            </select>
+          </div>
+          <button class="btn btn-gold" type="submit">
+            <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg> Search
+          </button>
         </div>
+        <p class="finder-note">Not sure what fits? <a href="{% url 'ai_assistant:chat' %}">Ask the AI dalali</a> in English or Kiswahili.</p>
+      </form>
+      {{ ladders|json_script:"df-ladders" }}
     </div>
 
-    <script>
-        const heroScenes = [
-            {
-                title: 'Dar es Salaam dusk',
-                text: 'Feel the energy of Tanzania’s largest city with its coastline, skyline and harbour life.',
-                image: 'https://images.unsplash.com/photo-1488747279002-c8523379faaa?auto=format&fit=crop&w=1600&q=80',
-                tags: ['Coastal retreats', 'Urban apartments', 'Borderless service'],
-                videos: [
-                    'https://player.vimeo.com/external/449643123.sd.mp4?s=85afad9cf3f5465a0f586404abb515ada2a21857&profile_id=165',
-                    'https://player.vimeo.com/external/345726082.sd.mp4?s=8088fb54b4ec4a4f3d038f0b6c708b1f2b90b7ed&profile_id=165'
-                ]
-            },
-            {
-                title: 'Zanzibar heritage',
-                text: 'Explore coastal stone-town pathways, spice markets and vibrant island community stories.',
-                image: 'https://images.unsplash.com/photo-1526481280691-3d88b04ebd86?auto=format&fit=crop&w=1600&q=80',
-                tags: ['Coastal retreats', 'Tribal arts', 'Borderless service'],
-                videos: [
-                    'https://player.vimeo.com/external/360822027.sd.mp4?s=3f7148928772b10f400c7ed46c6fd33e7e1abe4f&profile_id=165'
-                ]
-            },
-            {
-                title: 'Serengeti safari mood',
-                text: 'Bring safari lodge stories and wild landscapes into every premium listing journey.',
-                image: 'https://images.unsplash.com/photo-1514719392337-0f86eea1fb66?auto=format&fit=crop&w=1600&q=80',
-                tags: ['Safari lodges', 'Urban apartments', 'Borderless service'],
-                videos: [
-                    'https://player.vimeo.com/external/387718206.sd.mp4?s=8fc3f7ee7c23efee13bb5c3b37996434d2ce0686&profile_id=165'
-                ]
-            }
-        ];
-
-        const heroBackground = document.getElementById('hero-background');
-        const heroCardTitle = document.getElementById('hero-card-title');
-        const heroCardText = document.getElementById('hero-card-text');
-        const heroTags = document.getElementById('hero-tags');
-        const heroCategoryGrid = document.getElementById('hero-category-grid');
-        const heroScene = document.getElementById('hero-scene');
-        let currentScene = 0;
-
-        function updateHeroScene(scene) {
-            heroBackground.style.backgroundImage = `url('${scene.image}')`;
-            heroCardTitle.textContent = scene.title;
-            heroCardText.textContent = scene.text;
-            heroTags.innerHTML = scene.tags.map(tag => `<span>${tag}</span>`).join('');
-            heroCategoryGrid.innerHTML = scene.videos.map((src, index) => `
-                <div class="media-card" data-type="scene-${index}">
-                    <video muted loop playsinline autoplay preload="metadata">
-                        <source src="${src}" type="video/mp4">
-                    </video>
-                </div>
-            `).join('');
-            heroScene.classList.add('active');
-        }
-
-        function cycleHeroScenes() {
-            currentScene = (currentScene + 1) % heroScenes.length;
-            heroScene.classList.remove('active');
-            setTimeout(() => updateHeroScene(heroScenes[currentScene]), 400);
-        }
-
-        document.addEventListener('DOMContentLoaded', () => {
-            updateHeroScene(heroScenes[currentScene]);
-            setInterval(cycleHeroScenes, 9000);
-        });
-    </script>
+    <div class="gem-stage">
+      <div class="gem-rings" aria-hidden="true"><span></span><span></span><span></span></div>
+      {% include 'main_app/partials/gem.html' with gid='hero' %}
+      <a class="gem-chip c1" href="{% url 'listings:category' 'land' %}"><svg class="icon" aria-hidden="true"><use href="#i-land"/></svg>Viwanja <span class="sr-only">(plots)</span></a>
+      <a class="gem-chip c2" href="{% url 'listings:category' 'stay' %}"><svg class="icon" aria-hidden="true"><use href="#i-bed"/></svg>Malazi <span class="sr-only">(stays)</span></a>
+      <a class="gem-chip c3" href="{% url 'listings:category' 'car' %}"><svg class="icon" aria-hidden="true"><use href="#i-car"/></svg>Magari <span class="sr-only">(cars)</span></a>
+    </div>
+  </div>
 </section>
 
-<section class="dashboard-shell" id="live-dashboard">
-    <div class="dashboard-copy">
-        <span class="section-label">Live market dashboard</span>
-        <h2>See listings, AI guidance, and secure payments in one polished workspace</h2>
-        <p>Dalali Faster now blends real listing data, an AI concierge, and a safe checkout draft into a single modern experience for agents and buyers.</p>
-        <div class="metric-grid">
-            <article class="metric-card">
-                <strong id="listing-count">0</strong>
-                <span>Live listings</span>
-            </article>
-            <article class="metric-card">
-                <strong id="ai-status">Online</strong>
-                <span>AI concierge</span>
-            </article>
-            <article class="metric-card">
-                <strong id="payment-status">Secure</strong>
-                <span>Checkout flow</span>
-            </article>
-        </div>
+<section class="section" aria-labelledby="cats-title">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="cats-title">Start with what you can afford</h2>
+      <p>Pick a category and a price range. You only see what fits.</p>
     </div>
-
-    <div class="dashboard-grid">
-        <div class="map-shell">
-            <div id="live-map" class="leaflet-map"></div>
-        </div>
-        <div class="dashboard-side">
-            <article class="dashboard-card">
-                <h3>Market regions</h3>
-                <div id="region-list" class="dashboard-pill-list"></div>
-            </article>
-            <article class="dashboard-card">
-                <h3>Latest opportunities</h3>
-                <ul id="listing-list" class="listing-list"></ul>
-            </article>
-        </div>
+    <div class="cats">
+      {% for cat in categories %}
+        <article class="cat" data-cat="{{ cat.slug }}">
+          <div class="cat-orb"><svg class="icon" aria-hidden="true"><use href="#{% if cat.slug == 'stay' %}i-bed{% elif cat.slug == 'car' %}i-car{% else %}i-land{% endif %}"/></svg></div>
+          <div>
+            <h3>{{ cat.label }}</h3>
+            <span class="sw" lang="sw">{{ cat.sw }}</span>
+          </div>
+          <p>{{ cat.blurb }}</p>
+          <ul class="ladder">
+            {% for step in cat.steps %}
+              <li><a href="{% url 'listings:category' cat.slug %}?{% if step.1 %}min_price={{ step.1 }}&amp;{% endif %}{% if step.2 %}max_price={{ step.2 }}{% endif %}">{{ step.0 }}</a></li>
+            {% endfor %}
+          </ul>
+          <div class="cat-foot">
+            <span>{{ cat.count }} listed now</span>
+            <a class="link" href="{% url 'listings:category' cat.slug %}">See all {{ cat.label|lower }}</a>
+          </div>
+        </article>
+      {% endfor %}
     </div>
+  </div>
 </section>
 
-<section class="feature-strip">
-    <div class="feature-grid">
-        <article class="feature-card">
-            <h3>Every region, one platform</h3>
-            <p>Verified listings and dalali services across 31 Tanzanian regions, from the highlands to the Indian Ocean coast.</p>
-        </article>
-        <article class="feature-card persona-card">
-            <h3>Choose your portal</h3>
-            <p>Start with a role-specific journey for agents, clients, or enterprise teams.</p>
-            <div class="persona-actions">
-                <a class="button button-secondary" href="{% url 'main_app:persona_auth' 'dalali' %}">Dalali portal</a>
-                <a class="button button-secondary" href="{% url 'main_app:persona_auth' 'client' %}">Client portal</a>
-                <a class="button button-secondary" href="{% url 'main_app:persona_auth' 'enterprise' %}">Enterprise portal</a>
-            </div>
-        </article>
-        <article class="feature-card">
-            <h3>Search with a heritage mirror</h3>
-            <p>Our search experience reflects Tanzania’s diversity, presenting results that celebrate place, people and purpose.</p>
-        </article>
-        <article class="feature-card">
-            <h3>AI-enabled dalali support</h3>
-            <p>Gemini-grade intelligence answers questions, generates premium listings and supports smart cross-border journeys.</p>
-        </article>
-        <article class="feature-card">
-            <h3>Scale with premium subscriptions</h3>
-            <p>Unlock broader reach with tiered plans for regional, pan-African and global dalali networks.</p>
-        </article>
+<section class="section dark" aria-labelledby="how-title">
+  <div class="wrap">
+    <div class="steps-title">
+      <h2 id="how-title">How a digital dalali works</h2>
+      <p class="lede">The same trusted middleman you know, only faster and open to everyone.</p>
     </div>
+    <ol class="steps" role="list">
+      <li class="step">
+        <span class="step-num" aria-hidden="true">01</span>
+        <div><h3>Tell us what you need</h3><p>Pick plots, a stay or a car. Set your budget and the area you want.</p></div>
+      </li>
+      <li class="step">
+        <span class="step-num" aria-hidden="true">02</span>
+        <div><h3>Get matched</h3><p>See listings from dalalis, hotels and dealers that fit your price, not someone else's.</p></div>
+      </li>
+      <li class="step">
+        <span class="step-num" aria-hidden="true">03</span>
+        <div><h3>Visit and check</h3><p>Walk the plot, see the room or test-drive the car before any money moves.</p></div>
+      </li>
+      <li class="step">
+        <span class="step-num" aria-hidden="true">04</span>
+        <div><h3>Close the deal safely</h3><p>Pay by mobile money, card or NALA. Our partners earn, and you get what you came for.</p></div>
+      </li>
+      <li class="gem-stack" aria-hidden="true">
+        {% include 'main_app/partials/gem.html' with gid='s1' cls='' %}
+        {% include 'main_app/partials/gem.html' with gid='s2' hue='ocean' cls='' %}
+        {% include 'main_app/partials/gem.html' with gid='s3' hue='gold' cls='' %}
+      </li>
+    </ol>
+  </div>
 </section>
 
-<section class="testimonial-carousel">
-    <div class="subscription-copy">
-        <span class="section-label">Reviews</span>
-        <h2>What premium dalalis and buyers say</h2>
-        <p>Real feedback from trusted Tanzanian agents, coastal hospitality providers, safari lodge partners and urban property seekers.</p>
+<section class="section" aria-labelledby="latest-title">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="latest-title">New on Dalali Faster</h2>
+      <a class="btn btn-violet" href="{% url 'listings:home' %}">Browse all listings</a>
     </div>
-    <div class="testimonial-carousel-grid" id="testimonial-grid"></div>
-    <div class="testimonial-controls" id="testimonial-controls"></div>
+    {% if latest %}
+      <div class="cards">
+        {% for listing in latest %}{% include 'listings/partials/card.html' %}{% endfor %}
+      </div>
+    {% else %}
+      <div class="empty">
+        <h3>No listings yet</h3>
+        <p>Be the first to list a plot, a room or a car.</p>
+        <a class="btn btn-violet" href="{% url 'listings:create' %}">Add a listing</a>
+      </div>
+    {% endif %}
+  </div>
 </section>
 
-<section class="prototype-feedback" id="feedback-prototype">
-    <div class="prototype-copy">
-        <span class="section-label">Prototype & feedback</span>
-        <h2>Validate ideas with real user insight</h2>
-        <p>Share your experience and suggestions so Dalali Faster becomes the most trusted, user-first dalali marketplace for visitors and locals.</p>
+<section class="section" id="partners" aria-labelledby="partners-title" style="padding-top:0">
+  <div class="wrap partners">
+    <div>
+      <h2 id="partners-title">Bring your plots, rooms and cars. We bring the buyers.</h2>
+      <p class="lede">Dalali Faster works because local partners plug in. You keep your customers and your price, and reach people you could never meet from one street corner.</p>
+      <ul class="money-line">
+        <li><svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg><span>Reach buyers and visitors from all over Tanzania, East Africa and abroad.</span></li>
+        <li><svg class="icon" aria-hidden="true"><use href="#i-coins"/></svg><span>Earn on every deal you close through the platform.</span></li>
+        <li><svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg><span>Premium plans put your listings first and add AI-written descriptions.</span></li>
+      </ul>
+      <a class="link" href="{% url 'payments:subscribe' %}">Compare partner plans</a>
     </div>
+    <div class="partner-list">
+      <div class="partner">
+        <div class="cat-orb"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg></div>
+        <div><h3>Dalalis and agents</h3><p>List plots and houses, manage leads and book site visits.</p></div>
+        <a class="btn btn-violet btn-sm" href="{% url 'main_app:persona_auth' 'dalali' %}">Join as a dalali</a>
+      </div>
+      <div class="partner" data-cat="stay">
+        <div class="cat-orb" style="background:linear-gradient(145deg,#7fdcfb,#1689b8)"><svg class="icon" aria-hidden="true"><use href="#i-building"/></svg></div>
+        <div><h3>Hotels, lodges and guesthouses</h3><p>From a ten-room guesthouse to a five-star resort.</p></div>
+        <a class="btn btn-violet btn-sm" href="{% url 'main_app:persona_auth' 'enterprise' %}">Add your property</a>
+      </div>
+      <div class="partner">
+        <div class="cat-orb" style="background:linear-gradient(145deg,#ffe08f,#e9a40f);color:#120f2e"><svg class="icon" aria-hidden="true"><use href="#i-car"/></svg></div>
+        <div><h3>Car dealers and private sellers</h3><p>Showrooms and individuals selling one car, side by side.</p></div>
+        <a class="btn btn-violet btn-sm" href="{% url 'main_app:persona_auth' 'enterprise' %}">Start selling</a>
+      </div>
+    </div>
+  </div>
+</section>
 
-    <form class="feedback-form" method="post" action="{% url 'main_app:index' %}">
-        {% csrf_token %}
-        <div class="form-row">
-            <label>
-                Your name
-                <input type="text" name="feedback_name" placeholder="Name" required>
-            </label>
-            <label>
-                Email address
-                <input type="email" name="feedback_email" placeholder="Email (optional)">
-            </label>
+<section class="section dark" aria-labelledby="regions-title">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="regions-title">From Kariakoo to Kigali</h2>
+      <p>Browse by the place you want to be.</p>
+    </div>
+    <nav class="region-strip" aria-labelledby="regions-title">
+      {% for region in df_regions %}<a href="{% url 'listings:search' %}?region={{ region|urlencode }}">{{ region }}</a>{% endfor %}
+    </nav>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="trust-title">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="trust-title">A dalali you can trust</h2>
+      <p>The things that make a deal feel safe, built in from day one.</p>
+    </div>
+    <div class="trust">
+      <div><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg><h3>Known partners</h3><p>Every dalali, hotel and dealer signs up with a real name, phone and business details.</p></div>
+      <div><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg><h3>See it first</h3><p>Visit the plot, the room or the car before you pay a single shilling.</p></div>
+      <div><svg class="icon" aria-hidden="true"><use href="#i-language"/></svg><h3>Kiswahili and English</h3><p>Locals and visitors use the same platform in the language they think in.</p></div>
+      <div><svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg><h3>AI dalali, day and night</h3><p>Ask about prices, areas and paperwork at any hour.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="feedback" aria-labelledby="feedback-title" style="padding-top:0">
+  <div class="wrap partners">
+    <div>
+      <h2 id="feedback-title">Help us build the dalali you want</h2>
+      <p class="lede">Tell us what you were looking for, what was missing, or which town we should cover next. We read every message.</p>
+    </div>
+    <form class="form-card" method="post" action="{% url 'main_app:index' %}#feedback" novalidate>
+      {% csrf_token %}
+      {% if feedback_success %}
+        <p class="form-success" role="status">Asante! Your feedback was sent.</p>
+      {% elif feedback_error %}
+        <p class="form-error-summary" role="alert">{{ feedback_error }}</p>
+      {% endif %}
+      <div class="field-row">
+        <div class="field">
+          <label for="fb-name">Your name <span class="req" aria-hidden="true">*</span></label>
+          <input id="fb-name" type="text" name="feedback_name" autocomplete="name" required>
         </div>
-
-        <label>
-            Region or market
-            <input type="text" name="feedback_region" placeholder="Dar es Salaam, Arusha, Zanzibar...">
-        </label>
-
-        <label>
-            Your suggestion
-            <textarea name="feedback_message" rows="5" placeholder="Tell us what should improve, what users love, or what you'd expect from premium AI subscriptions" required></textarea>
-        </label>
-
-        <button type="submit" class="button button-primary">Send feedback</button>
-
-        {% if feedback_success %}
-            <p class="feedback-success">Thank you! Your feedback is received and will guide the next upgrade.</p>
-        {% elif feedback_error %}
-            <p class="feedback-error">{{ feedback_error }}</p>
-        {% endif %}
+        <div class="field">
+          <label for="fb-email">Email</label>
+          <input id="fb-email" type="email" name="feedback_email" autocomplete="email">
+        </div>
+      </div>
+      <div class="field">
+        <label for="fb-region">Town or region</label>
+        <input id="fb-region" type="text" name="feedback_region" list="df-region-list">
+      </div>
+      <div class="field">
+        <label for="fb-msg">Your message <span class="req" aria-hidden="true">*</span></label>
+        <textarea id="fb-msg" name="feedback_message" rows="4" required></textarea>
+      </div>
+      <button type="submit" class="btn btn-violet">Send feedback</button>
+      <datalist id="df-region-list">{% for region in df_regions %}<option value="{{ region }}">{% endfor %}</datalist>
     </form>
-</section>
-
-<script>
-    const regionCoords = {
-        'Dar es Salaam': [-6.816, 39.280],
-        'Arusha': [-3.386, 36.682],
-        'Dodoma': [-6.162, 35.751],
-        'Zanzibar': [-6.163, 39.197],
-        'Mbeya': [-8.909, 33.460]
-    };
-
-    async function loadDashboardListings() {
-        const count = document.getElementById('listing-count');
-        const regionList = document.getElementById('region-list');
-        const listingList = document.getElementById('listing-list');
-
-        try {
-            const response = await fetch('/api/v1/listings/');
-            const data = await response.json();
-            const listings = data.data || [];
-
-            if (count) {
-                count.textContent = listings.length.toString();
-            }
-
-            if (regionList) {
-                const regions = [...new Set(listings.map((listing) => listing.region || 'Dar es Salaam'))];
-                regionList.innerHTML = regions.map((region) => `<span>${region}</span>`).join('');
-            }
-
-            if (listingList) {
-                listingList.innerHTML = listings.slice(0, 5).map((listing) => `
-                    <li>
-                        <strong>${listing.title}</strong>
-                        <span>${listing.region || 'Dar es Salaam'} · ${listing.price}</span>
-                    </li>
-                `).join('');
-            }
-
-            if (typeof L !== 'undefined' && document.getElementById('live-map')) {
-                const map = L.map('live-map').setView([-6.1622, 35.7516], 6);
-                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                    attribution: '&copy; OpenStreetMap contributors'
-                }).addTo(map);
-
-                listings.forEach((listing) => {
-                    const coords = regionCoords[listing.region] || [-6.1622, 35.7516];
-                    L.circleMarker(coords, {
-                        radius: 8,
-                        color: '#10b981',
-                        fillColor: '#10b981',
-                        fillOpacity: 0.9
-                    }).addTo(map).bindPopup(`<strong>${listing.title}</strong><br>${listing.price}`);
-                });
-            }
-        } catch (error) {
-            if (count) count.textContent = '—';
-            if (listingList) {
-                listingList.innerHTML = '<li><strong>No live data yet</strong><span>Connect the backend to see listings.</span></li>';
-            }
-        }
-    }
-
-    document.addEventListener('DOMContentLoaded', () => {
-        loadDashboardListings();
-    });
-
-    const testimonials = [
-        {
-            quote: 'Dalali Faster transformed our coastal listings into premium leads. The AI chat is like having a local expert on call.',
-            name: 'Amina, Zanzibar property manager'
-        },
-        {
-            quote: 'The platform helped us package safari lodges for international guests, and the review flow keeps trust high.',
-            name: 'James, Serengeti lodge host'
-        },
-        {
-            quote: 'Urban apartment seekers love the fast local matching and clear price guidance. The premium checkout looks polished.',
-            name: 'Neema, Dar es Salaam agent'
-        }
-    ];
-
-    const testimonialGrid = document.getElementById('testimonial-grid');
-    const testimonialControls = document.getElementById('testimonial-controls');
-    let activeTestimonial = 0;
-
-    function renderTestimonials(index) {
-        testimonialGrid.innerHTML = `
-            <article class="testimonial-card">
-                <p>“${testimonials[index].quote}”</p>
-                <strong>${testimonials[index].name}</strong>
-            </article>
-        `;
-
-        testimonialControls.innerHTML = testimonials.map((_, idx) => `
-            <button class="${idx === index ? 'active' : ''}" data-index="${idx}" aria-label="Show testimonial ${idx + 1}"></button>
-        `).join('');
-
-        document.querySelectorAll('#testimonial-controls button').forEach(button => {
-            button.addEventListener('click', () => {
-                renderTestimonials(Number(button.dataset.index));
-            });
-        });
-    }
-
-    document.addEventListener('DOMContentLoaded', () => {
-        renderTestimonials(activeTestimonial);
-        setInterval(() => {
-            activeTestimonial = (activeTestimonial + 1) % testimonials.length;
-            renderTestimonials(activeTestimonial);
-        }, 8500);
-    });
-</script>
-
-<section class="ad-strip">
-    <div class="subscription-copy">
-        <span class="section-label">Sponsored opportunities</span>
-        <h2>Promote property and travel services with premium homepage placement</h2>
-        <p>Advertise expert dalali services, hospitality packages and listing upgrades to Tanzanian buyers and international visitors.</p>
-    </div>
-    <div class="ad-strip-grid">
-        <article class="ad-card">
-            <h3>Featured dalali partnership</h3>
-            <p>Highlight a trusted service or listing upgrade package for customers browsing real estate or travel experiences.</p>
-        </article>
-        <article class="ad-card">
-            <h3>Premium listing boost</h3>
-            <p>Showcase high-value homes, safari camps and luxury properties with curated ad space on the homepage.</p>
-        </article>
-        <article class="ad-card">
-            <h3>Visitor experience offers</h3>
-            <p>Market cultural tours, island retreats and local hospitality deals to engaged leads exploring Tanzania.</p>
-        </article>
-    </div>
-</section>
-
-<section class="subscription-panel" id="premium">
-    <div class="subscription-copy">
-        <span class="section-label">Premium expansion</span>
-        <h2>Gemini AI access, global dalali support and smart payment partners</h2>
-        <p>Upgrade with Visa, NALA and mobile payments to unlock higher-tier subscriptions for regional, pan-African and global dalali services.</p>
-    </div>
-    <div class="subscription-cards">
-        <article class="subscription-card">
-            <h3>Local Tanzania</h3>
-            <p>Basic access to verified dalalis, native Tanzanian listings and local payments.</p>
-        </article>
-        <article class="subscription-card">
-            <h3>Pan-Africa</h3>
-            <p>Expanded network for cross-border inquiries, premium listings and regional translators.</p>
-        </article>
-        <article class="subscription-card">
-            <h3>Global Dalali</h3>
-            <p>World-scale matchmaking, priority AI consultations and trusted international service.</p>
-        </article>
-    </div>
+  </div>
 </section>
 {% endblock %}

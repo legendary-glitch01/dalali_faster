@@ -1,8 +1,36 @@
 {% extends 'main_app/base.html' %}
 
+{% block title %}{% if object %}Edit listing{% else %}Add a listing{% endif %} · Dalali Faster{% endblock %}
+
 {% block content %}
-<div class="card">
-    <h1>Submit a Listing</h1>
-    <p>This placeholder form is ready for real listing creation later.</p>
+<section class="band dark page-top">
+  <div class="wrap">
+    <ol class="crumbs"><li><a href="{% url 'listings:mine' %}">My listings</a></li><li aria-current="page">{% if object %}Edit{% else %}New{% endif %}</li></ol>
+    <h1>{% if object %}Edit “{{ object.title }}”{% else %}Add a listing{% endif %}</h1>
+    <p class="lede">Clear details and a fair price get you serious buyers faster.</p>
+  </div>
+</section>
+
+<div class="wrap pull-up" style="max-width:760px;padding-bottom:4rem">
+  <form class="form-card" method="post" novalidate>
+    {% csrf_token %}
+    {% if form.errors %}<p class="form-error-summary" role="alert" tabindex="-1" id="form-errors">Please fix the fields marked below.</p>{% endif %}
+    {{ form.non_field_errors }}
+    {% for field in form %}
+      {% if field.name == 'region' %}<div class="field-row">{% endif %}
+      <div class="field">
+        <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span class="req" aria-hidden="true">*</span>{% endif %}</label>
+        {{ field }}
+        {% if field.help_text %}<p class="help">{{ field.help_text }}</p>{% endif %}
+        {{ field.errors }}
+      </div>
+      {% if field.name == 'price' %}</div>{% endif %}
+    {% endfor %}
+    <datalist id="df-region-list">{% for region in df_regions %}<option value="{{ region }}">{% endfor %}</datalist>
+    <div style="display:flex;gap:0.75rem;flex-wrap:wrap">
+      <button class="btn btn-violet" type="submit">{% if object %}Save changes{% else %}Publish listing{% endif %}</button>
+      <a class="btn btn-ghost" href="{% if object %}{% url 'listings:detail' object.pk %}{% else %}{% url 'listings:mine' %}{% endif %}">Cancel</a>
+    </div>
+  </form>
 </div>
 {% endblock %}

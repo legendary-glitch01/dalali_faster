@@ -607,3 +607,43 @@ a.tile:hover { transform: translateY(-2px); box-shadow: var(--shadow-float); }
 /* Short page headers: keep the art on the right, away from the title */
 .band.page-top .scene { -webkit-mask-image: linear-gradient(90deg, transparent 30%, #000 72%); mask-image: linear-gradient(90deg, transparent 30%, #000 72%); }
 @media (max-width: 760px) { .band.page-top .scene { opacity: 0.3; } }
+
+/* ---------- moving photo backgrounds ---------- */
+.scene-photo { overflow: hidden; background: var(--sky); }
+.scene-photo .slide { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 2s ease; animation: kenburns 24s ease-in-out infinite alternate; will-change: transform, opacity; }
+.scene-photo .slide.is-on { opacity: 1; }
+.scene-photo .slide:nth-of-type(2n) { animation-name: kenburns-b; animation-duration: 28s; }
+.scene-photo .slide:nth-of-type(3n) { animation-name: kenburns-c; animation-duration: 26s; }
+@keyframes kenburns { from { transform: scale(1.04) translate3d(0, 0, 0); } to { transform: scale(1.18) translate3d(-2.5%, -1.5%, 0); } }
+@keyframes kenburns-b { from { transform: scale(1.18) translate3d(2%, 0, 0); } to { transform: scale(1.04) translate3d(-1%, -1%, 0); } }
+@keyframes kenburns-c { from { transform: scale(1.06) translate3d(-2%, 1%, 0); } to { transform: scale(1.16) translate3d(2%, -1%, 0); } }
+/* Light glossy veil keeps dark text readable on the left; the photo shows clearly on the right */
+.scene.scene-photo::after { z-index: 1; background:
+  linear-gradient(90deg, rgba(234, 244, 252, 0.95) 0%, rgba(234, 244, 252, 0.86) 48%, rgba(234, 244, 252, 0.2) 78%, rgba(234, 244, 252, 0) 100%),
+  linear-gradient(to top, rgba(234, 244, 252, 0.95) 0%, rgba(234, 244, 252, 0) 26%),
+  linear-gradient(to bottom, rgba(234, 244, 252, 0.55) 0%, rgba(234, 244, 252, 0) 22%); }
+.hero .scene.scene-photo::after { background:
+  linear-gradient(90deg, rgba(234, 244, 252, 0.92) 0%, rgba(234, 244, 252, 0.72) 40%, rgba(234, 244, 252, 0.08) 70%, rgba(234, 244, 252, 0) 100%),
+  linear-gradient(to top, rgba(234, 244, 252, 1) 0%, rgba(234, 244, 252, 0) 22%),
+  linear-gradient(to bottom, rgba(234, 244, 252, 0.6) 0%, rgba(234, 244, 252, 0) 20%); }
+.section.dark .scene.scene-photo::after { background:
+  linear-gradient(rgba(234, 244, 252, 0.95) 0%, rgba(234, 244, 252, 0.55) 45%, rgba(234, 244, 252, 0.25) 100%); }
+.band.page-top .scene.scene-photo { -webkit-mask-image: none; mask-image: none; opacity: 1; }
+.scene-place { position: absolute; right: clamp(1rem, 4vw, 3rem); bottom: 1.1rem; z-index: 2; display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.4rem 0.8rem; border-radius: 999px; font-size: 0.78rem; font-weight: 600; color: var(--ink); background: rgba(255, 255, 255, 0.7); border: 1px solid rgba(255, 255, 255, 0.9); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); transition: opacity 0.6s ease; }
+.scene-place::before { content: ''; width: 0.55rem; height: 0.55rem; border-radius: 50%; background: linear-gradient(135deg, #7a6bff, #3d2bd1); box-shadow: 0 0 0 3px rgba(122, 107, 255, 0.2); }
+.scene-place.is-fading { opacity: 0; }
+.hero .scene-place { bottom: 1.5rem; }
+.band.page-top .scene-place { bottom: auto; top: calc(var(--header-h) + 0.5rem); }
+@media (max-width: 760px) {
+  .scene.scene-photo::after, .hero .scene.scene-photo::after { background: linear-gradient(rgba(234, 244, 252, 0.5) 0%, rgba(234, 244, 252, 0.82) 45%, rgba(234, 244, 252, 0.96) 100%); }
+  .band.page-top .scene-place { display: none; }
+}
+
+/* ---------- credits page ---------- */
+.credit-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
+.credit { display: grid; grid-template-rows: auto 1fr; overflow: hidden; border-radius: var(--r-lg); background: #fff; border: 1px solid rgba(13, 27, 46, 0.06); box-shadow: var(--shadow-float); }
+.credit img { width: 100%; height: 190px; object-fit: cover; display: block; }
+.credit div { padding: 1rem 1.1rem 1.2rem; display: grid; gap: 0.3rem; }
+.credit span { color: var(--ink-2); font-size: 0.92rem; }
+.credit-note { margin-top: 1.5rem; color: var(--ink-2); font-size: 0.92rem; }
+.band.page-top .lede { max-width: 54ch; }

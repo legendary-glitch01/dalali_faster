@@ -203,3 +203,9 @@ def persona_auth(request, persona):
         'register_form': register_form,
         'persona': persona,
     })
+
+
+def credits(request):
+    """Photo credits for the Tanzania background photos (required by their licences)."""
+    from .photos import credits as photo_credits
+    return render(request, 'main_app/credits.html', {'photos': sorted(photo_credits().values(), key=lambda p: p['place'])})

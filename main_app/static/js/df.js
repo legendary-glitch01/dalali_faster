@@ -146,3 +146,27 @@
   log.addEventListener('click', function (e) { if (e.target.matches('[data-suggest]')) send(e.target.textContent); });
   if (document.body.dataset.openChat === 'true') setOpen(true);
 })();
+
+// Moving photo backgrounds: cross-fade through each scene's photos.
+(function () {
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll('[data-slides]').forEach(function (box) {
+    var slides = box.querySelectorAll('.slide');
+    var label = box.querySelector('[data-place-label]');
+    var chip = label && label.parentNode;
+    if (slides.length < 2 || reduce) return;
+    var i = 0;
+    setInterval(function () {
+      if (document.hidden) return;
+      var next = (i + 1) % slides.length;
+      if (!slides[next].complete) return; // wait until the next photo has loaded
+      slides[i].classList.remove('is-on');
+      slides[next].classList.add('is-on');
+      i = next;
+      if (chip) {
+        chip.classList.add('is-fading');
+        setTimeout(function () { label.textContent = slides[i].dataset.place; chip.classList.remove('is-fading'); }, 600);
+      }
+    }, 7000);
+  });
+})();

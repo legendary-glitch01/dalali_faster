@@ -1,0 +1,25 @@
+{% extends 'main_app/base.html' %}
+{% load static %}
+
+{% block title %}Photo credits · Dalali Faster{% endblock %}
+
+{% block content %}
+<section class="band dark page-top">
+  {% include 'main_app/partials/scene.html' with scene='coast' %}
+  <div class="wrap"><h1>Photo credits</h1><p class="lede">The Tanzania photos behind our pages come from photographers who share their work freely on Wikimedia Commons. Asante sana.</p></div>
+</section>
+<div class="wrap pull-up" style="padding-bottom:4rem">
+  <ul class="credit-list">
+    {% for p in photos %}
+    <li class="credit">
+      <img src="{% static 'img/scenes/' %}{{ p.slug }}-960.webp" alt="{{ p.place }}" loading="lazy" width="320" height="200">
+      <div>
+        <strong>{{ p.place }}</strong>
+        <span>Photo by {{ p.artist }}, <a href="{{ p.source }}" rel="noopener" target="_blank">{{ p.license }}</a></span>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  <p class="credit-note">Photos are resized and shown with a soft tint. Each link opens the original photo and its licence.</p>
+</div>
+{% endblock %}

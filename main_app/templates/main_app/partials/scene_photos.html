@@ -1,0 +1,4 @@
+{% load static %}<div class="scene scene-photo" data-slides aria-hidden="true">
+  {% for p in photos %}<img class="slide{% if forloop.first %} is-on{% endif %}" src="{% static 'img/scenes/' %}{{ p.slug }}-1920.webp" srcset="{% static 'img/scenes/' %}{{ p.slug }}-960.webp 960w, {% static 'img/scenes/' %}{{ p.slug }}-1920.webp 1920w" sizes="100vw" alt="" data-place="{{ p.place }}" decoding="async"{% if forloop.first %} fetchpriority="high"{% else %} loading="lazy"{% endif %}>
+  {% endfor %}<span class="scene-place"><span data-place-label>{{ photos.0.place }}</span></span>
+</div>

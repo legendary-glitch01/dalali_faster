@@ -159,5 +159,69 @@
   "license": "CC BY-SA 4.0",
   "source": "https://commons.wikimedia.org/wiki/File:Community_visits_from_local_mine.jpg",
   "kind": "sample"
+ },
+ {
+  "slug": "sunset-serengeti",
+  "place": "Sunset over the Serengeti",
+  "artist": "Giles Laurent",
+  "license": "CC BY-SA 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:017_Sunset_in_the_Serengeti_National_Park_Photo_by_Giles_Laurent.jpg",
+  "kind": "scene"
+ },
+ {
+  "slug": "acacia-sunrise-serengeti",
+  "place": "Acacia at sunrise, Serengeti National Park",
+  "artist": "Daniel Zaas",
+  "license": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:Acacia_tree_on_a_sunrise_safari_at_the_Serengeti_National_Park,_Tanzania.jpg",
+  "kind": "scene"
+ },
+ {
+  "slug": "balloon-serengeti",
+  "place": "Hot-air balloon at dawn, Serengeti",
+  "artist": "Timothy A. Gonsalves",
+  "license": "CC BY-SA 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Fans_Inflating_Balloon_5H-MYK_Serengeti_Nov26_A7R_07175.jpg",
+  "kind": "scene"
+ },
+ {
+  "slug": "elephant-palms",
+  "place": "African elephant, Tanzania",
+  "artist": "Eric Kilby from Somerville, MA, USA",
+  "license": "CC BY-SA 2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Elephant_in_Front_of_Palms_(49931134972).jpg",
+  "kind": "scene"
+ },
+ {
+  "slug": "elephant-herd",
+  "place": "Elephant herd, Tanzania",
+  "artist": "SpaceEconomist192",
+  "license": "CC BY-SA 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:African_bush_elephant_II.jpg",
+  "kind": "scene"
+ },
+ {
+  "slug": "eland-ngorongoro",
+  "place": "Eland in the Ngorongoro Crater",
+  "artist": "Bärbel Miemietz",
+  "license": "CC BY-SA 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:2024-06-09_Ngorongoro_mammals_0222.jpg",
+  "kind": "scene"
+ },
+ {
+  "slug": "bodaboda-drivers",
+  "place": "Bodaboda riders waiting for passengers",
+  "artist": "RahimMngwaya",
+  "license": "CC BY-SA 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Bodaboda_drivers_on_daily_commute.jpg",
+  "kind": "scene"
+ },
+ {
+  "slug": "bodaboda-bagamoyo",
+  "place": "Bodaboda ride, Bagamoyo",
+  "artist": "Rasheedhrasheed",
+  "license": "CC BY-SA 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Bodaboda_in_bagamoyo.jpg",
+  "kind": "scene"
  }
 ]

@@ -11,14 +11,14 @@ from pathlib import Path
 # Page scene name -> photos shown in turn. Names not listed here fall back to
 # the drawn SVG scenes in templates/main_app/scenes/.
 PHOTO_SETS = {
-    'home': ['kilimanjaro-snow', 'lion-king-serengeti', 'dhow-zanzibar', 'sunrise-serengeti-2', 'kilimanjaro-plains', 'lion-serengeti'],
+    'home': ['kilimanjaro-snow', 'lion-king-serengeti', 'elephant-herd', 'dhow-zanzibar', 'acacia-sunrise-serengeti', 'kilimanjaro-plains', 'balloon-serengeti'],
     'kilimanjaro': ['kilimanjaro-plains', 'kilimanjaro-snow', 'kilimanjaro-shira'],
-    'land': ['acacia-serengeti', 'lion-serengeti', 'sunrise-serengeti-2', 'kopje-serengeti'],
+    'land': ['acacia-serengeti', 'lion-serengeti', 'sunset-serengeti', 'elephant-herd', 'kopje-serengeti'],
     'stay': ['changuu-island', 'stone-town', 'dhow-zanzibar', 'changuu-shore'],
-    'car': ['baobab-tarangire-2', 'baobab-tarangire', 'baobab-tarangire-3'],
+    'car': ['baobab-tarangire-2', 'bodaboda-bagamoyo', 'baobab-tarangire', 'bodaboda-drivers'],
     'coast': ['fumba-boats', 'stone-town', 'seaweed-jambiani'],
     'culture': ['seaweed-jambiani', 'stone-town', 'dhow-zanzibar'],
-    'parks': ['lion-king-serengeti', 'sunrise-serengeti', 'kopje-serengeti', 'baobab-tarangire'],
+    'parks': ['lion-king-serengeti', 'eland-ngorongoro', 'elephant-palms', 'sunset-serengeti', 'balloon-serengeti'],
 }
 
 # Older scene names used in templates, mapped to a photo set.

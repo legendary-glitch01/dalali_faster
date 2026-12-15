@@ -40,6 +40,6 @@ class Command(BaseCommand):
         for category, title, region, price, description in SAMPLES:
             Listing.objects.create(
                 owner=owner, category=category, title=title, region=region,
-                price=price, description=description, contact_phone='+255 700 000 000',
+                price=price, description=description,
             )
         self.stdout.write(self.style.SUCCESS(f'Added {len(SAMPLES)} sample listings.'))
